@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% load thumbnail %}
+{% load richtext %}
+
+{% block title %}{{ item.name }} — تجهیزات کلینیک{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">صفحه اصلی</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'equipment' %}">تجهیزات</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ item.name }}</li>
+  </ol>
+</nav>
+
+<section class="row g-4">
+  <div class="col-md-6">
+    <figure class="mb-3">
+      {% if item.image %}
+        {% thumbnail item.image "1280x720" as im %}
+          <img
+            src="{{ im.url }}"
+            width="{{ im.width }}" height="{{ im.height }}"
+            alt="{{ item.name }}"
+            loading="lazy" decoding="async"
+            class="w-100 rounded-4 object-fit-contain bg-light">
+        {% endthumbnail %}
+      {% else %}
+        <img
+          src="{% static 'img/placeholders/equip-16x9.jpg' %}"
+          alt="{{ item.name }}"
+          loading="lazy" decoding="async"
+          class="w-100 rounded-4 object-fit-contain bg-light">
+      {% endif %}
+    </figure>
+  </div>
+
+  <div class="col-md-6">
+    <h1 class="h4 fw-bold mb-3">{{ item.name }}</h1>
+
+    <div class="accordion accordion-flush" id="equip-detail-accordion">
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="detail-desc-heading">
+          <button class="accordion-button py-2 px-3 small" type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#detail-desc"
+                  aria-expanded="true"
+                  aria-controls="detail-desc">
+            توضیحات
+          </button>
+        </h2>
+        <div id="detail-desc"
+             class="accordion-collapse collapse"
+             aria-labelledby="detail-desc-heading"
+             data-bs-parent="#equip-detail-accordion">
+          <div class="accordion-body small text-secondary content-body">
+            {{ item.desc|md }}
+          </div>
+        </div>
+      </div>
+
+      {% if item.specs %}
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="detail-specs-heading">
+          <button class="accordion-button collapsed py-2 px-3 small" type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#detail-specs"
+                  aria-expanded="false"
+                  aria-controls="detail-specs">
+            ویژگی‌ها
+          </button>
+        </h2>
+        <div id="detail-specs"
+             class="accordion-collapse collapse"
+             aria-labelledby="detail-specs-heading"
+             data-bs-parent="#equip-detail-accordion">
+          <div class="accordion-body small text-secondary content-body">
+            {{ item.specs|md }}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <a href="{% url 'booking_page' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-calendar-check"></i> دریافت نوبت
+      </a>
+      <a href="{% url 'equipment' %}" class="btn btn-outline-secondary btn-sm">
+        بازگشت به لیست تجهیزات
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

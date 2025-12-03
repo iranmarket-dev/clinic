@@ -1,0 +1,69 @@
+<!-- سکشن اصلی خدمات (سه بخش) -->
+<section id="services" class="my-5">
+  <h2 class="h4 fw-bold mb-4">خدمات</h2>
+
+  <!-- زیبایی -->
+  <div id="beauty" class="mb-5">
+    <h3 class="h5 fw-bold mb-3">زیبایی</h3>
+
+    {% for title, desc in beauty %}
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="row g-0 align-items-center flex-row-reverse">
+        <!-- تصویر راست -->
+        <div class="col-md-4">
+          <div class="placeholder-card h-100 rounded-end-4" style="min-height:140px;"></div>
+        </div>
+        <!-- متن چپ -->
+        <div class="col-md-8">
+          <div class="card-body">
+            <h4 class="h6 fw-bold mb-2">{{ title }}</h4>
+            <p class="text-secondary small mb-0">{{ desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- جراحی‌ها -->
+  <div id="surgeries" class="mb-5">
+    <h3 class="h5 fw-bold mb-3">جراحی‌ها</h3>
+
+    {% for title, desc in surgeries %}
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="row g-0 align-items-center flex-row-reverse">
+        <div class="col-md-4">
+          <div class="placeholder-card h-100 rounded-end-4" style="min-height:140px;"></div>
+        </div>
+        <div class="col-md-8">
+          <div class="card-body">
+            <h4 class="h6 fw-bold mb-2">{{ title }}</h4>
+            <p class="text-secondary small mb-0">{{ desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- لیزر فرکشنال CO2 -->
+  <div id="co2-fractional">
+    <h3 class="h5 fw-bold mb-3">لیزر فرکشنال CO2</h3>
+
+    {% for title, desc in co2 %}
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="row g-0 align-items-center flex-row-reverse">
+        <div class="col-md-4">
+          <div class="placeholder-card h-100 rounded-end-4" style="min-height:140px;"></div>
+        </div>
+        <div class="col-md-8">
+          <div class="card-body">
+            <h4 class="h6 fw-bold mb-2">{{ title }}</h4>
+            <p class="text-secondary small mb-0">{{ desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>

@@ -1,0 +1,25 @@
+<div class="mt-2">
+  <div class="small text-muted">تاریخ انتخابی: {{ gdate|date:"Y-m-d" }}</div>
+
+  {% if is_holiday %}
+    <div class="alert alert-warning mt-2">این تاریخ تعطیل است؛ امکان رزرو وجود ندارد.</div>
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    {% for t in all_slots %}
+      {% if t in taken or is_holiday %}
+        <button class="btn btn-outline-secondary rounded-pill slot" disabled>
+          {{ t|time:"H:i" }} • رزرو شده
+        </button>
+      {% else %}
+        <button class="btn btn-outline-success rounded-pill slot" data-time="{{ t|time:'H:i' }}">
+          {{ t|time:"H:i" }}
+        </button>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if all_slots|length == 0 %}
+    <div class="alert alert-secondary mt-3">برای این روز نوبتی تعریف نشده است.</div>
+  {% endif %}
+</div>

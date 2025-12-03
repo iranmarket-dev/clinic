@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- سایدبار -->
+  <div class="col-md-3">
+    <div class="list-group small">
+      <a href="{% url 'account' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account' %}active{% endif %}">داشبورد</a>
+      <a href="{% url 'account_appointments' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_appointments' %}active{% endif %}">نوبت‌ها</a>
+      <a href="{% url 'account_profile' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_profile' %}active{% endif %}">پروفایل</a>
+      <a href="{% url 'account_billing' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_billing' %}active{% endif %}">پرداخت‌ها</a>
+      <a href="{% url 'account_files' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_files' %}active{% endif %}">مدارک</a>
+      <a href="{% url 'account_security' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_security' %}active{% endif %}">امنیت</a>
+    </div>
+  </div>
+
+  <!-- بدنه پروفایل -->
+  <div class="col-md-9">
+    <div class="p-3 p-sm-4 p-md-5 rounded-4 appointment-wrap auth-wrap">
+      <div class="row g-4 align-items-start justify-content-center">
+        <div class="col-lg-10">
+
+          {% if messages %}
+            <div class="mb-2">
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} rounded-3 mb-2" role="alert">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <h2 class="h3 fw-bold mb-2 title-gradient text-center">ویرایش پروفایل</h2>
+          <p class="text-secondary text-center mb-3">
+            اطلاعات شما مطابق فرم ثبت‌نام نمایش داده می‌شود و قابل ویرایش است.
+          </p>
+
+          <div class="card glass rounded-4 border-0 shadow-lg overflow-hidden auth-card">
+            <div class="card-body p-3 p-sm-4 p-md-4">
+              <form method="post" class="row g-3" novalidate>
+                {% csrf_token %}
+
+                {% if uf.non_field_errors or pf.non_field_errors %}
+                  <div class="col-12">
+                    <div class="alert alert-danger rounded-3">
+                      {% for e in uf.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+                      {% for e in pf.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+                    </div>
+                  </div>
+                {% endif %}
+
+                <div class="fw-semibold mb-1">اطلاعات شخصی</div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="id_first_name">نام</label>
+                  {{ uf.first_name }}
+                  {{ uf.first_name.errors }}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="id_last_name">نام خانوادگی</label>
+                  {{ uf.last_name }}
+                  {{ uf.last_name.errors }}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="id_national_id">کد ملی</label>
+                  {{ pf.national_id }}
+                  <div class="hint mt-1">۱۰ رقم، فقط عدد</div>
+                  {{ pf.national_id.errors }}
+                </div>
+
+                <!-- فقط فیلد سن -->
+                <div class="col-md-6">
+                  <label class="form-label" for="id_age">سن (سال)</label>
+                  {{ pf.age }}
+                  {% if pf.age.errors %}
+                    <div class="invalid-feedback d-block">{{ pf.age.errors }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="id_email">ایمیل</label>
+                  {{ uf.email }}
+                  {{ uf.email.errors }}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="id_phone">تلفن</label>
+                  {{ pf.phone }}
+                  {{ pf.phone.errors }}
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="fw-semibold mb-1">اطلاعات ورود</div>
+
+                <div class="col-12">
+                  <label class="form-label" for="id_username">نام کاربری</label>
+                  {{ uf.username }} {{ uf.username.errors }}
+                  <div class="hint mt-1">برای ورود به سامانه از این نام استفاده می‌کنید.</div>
+                </div>
+
+                <div class="col-12">
+                  <div class="hint">
+                    برای تغییر رمز عبور به بخش
+                    <a class="text-decoration_none" href="{% url 'account_security' %}"><b>امنیت</b></a> مراجعه کنید.
+                  </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="col-12 d-flex gap-2">
+                  <button class="btn btn-gradient py-2 px-3" type="submit">ذخیره تغییرات</button>
+                  <a href="{% url 'account' %}" class="btn btn-secondary">بازگشت</a>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="hint mt-2">
+            * ذخیرهٔ تغییرات مطابق سیاست‌های حریم خصوصی انجام می‌شود.
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block body_extra %}{% endblock %}

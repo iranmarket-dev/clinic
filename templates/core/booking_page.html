@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- HTMX برای لود پارتشیال ساعت‌ها -->
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+
+<style>
+  .day-chip{min-width:140px;scroll-snap-align:center}
+  .day-chip.btn-primary{color:#fff}
+  .slot{min-width:110px}
+  .weekday{font-weight:700}
+  .jalali{font-size:.9rem}
+</style>
+
+<div class="container my-4">
+  <h5 class="mb-3">{{ edit_appt|yesno:"ویرایش نوبت,دریافت نوبت" }}</h5>
+
+  <!-- اسلایدر روزها: نام روز هفته + تاریخ شمسی -->
+  <div class="d-flex gap-2 overflow-auto pb-2" style="scroll-snap-type:x mandatory;">
+    {% for d in days %}
+      <button
+        class="btn btn-light border rounded-4 px-3 py-2 day-chip"
+        hx-get="{% url 'timeslots_partial' %}?date={{ d.iso }}"
+        hx-target="#timeslots"
+        hx-swap="innerHTML"
+        data-date="{{ d.iso }}"
+      >
+        <div class="weekday">{{ d.weekday }}</div>
+        <div class="jalali text-muted">{{ d.jalali }}</div>
+      </button>
+    {% endfor %}
+  </div>
+
+  <!-- ساعت‌ها (پارتشیال) -->
+  <div id="timeslots" class="mt-3"
+       hx-get="{% url 'timeslots_partial' %}?date={{ days.0.iso }}"
+       hx-trigger="load"
+       hx-swap="innerHTML">
+  </div>
+
+  <!-- فرم ثبت/ویرایش: با نام و تلفن مثل قبل -->
+  <form class="mt-4" method="post" action="{% url 'submit_booking' %}">
+    {% csrf_token %}
+    {% if edit_appt %}
+      <input type="hidden" name="edit_id" value="{{ edit_appt.id }}">
+    {% endif %}
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">نام و نام خانوادگی</label>
+        <input name="name" class="form-control" required value="{{ initial.name|default:'' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">شماره تلفن</label>
+        <input name="phone" class="form-control" required value="{{ initial.phone|default:'' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">تاریخ انتخابی (ISO)</label>
+        <input id="chosen-date" name="date" class="form-control" readonly required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">ساعت انتخابی</label>
+        <input id="chosen-time" name="time" class="form-control" readonly required>
+      </div>
+    </div>
+
+    <div class="mt-3 d-flex gap-2">
+      <button class="btn btn-primary" type="submit">{{ edit_appt|yesno:"ثبت ویرایش,ثبت نوبت" }}</button>
+      <a class="btn btn-secondary" href="{% url 'account_appointments' %}">بازگشت</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  // انتخاب تاریخ: وقتی روی چیپ روز کلیک می‌شود، مقدار تاریخ در فرم ست می‌گردد
+  document.body.addEventListener('click', (e)=>{
+    const chip = e.target.closest('.day-chip');
+    if (chip){
+      document.querySelectorAll('.day-chip').forEach(b=>b.classList.remove('btn-primary'));
+      chip.classList.add('btn-primary');
+      const iso = chip.dataset.date || '';
+      const dateInput = document.getElementById('chosen-date');
+      if (dateInput) dateInput.value = iso;
+    }
+
+    const slotBtn = e.target.closest('button[data-time]');
+    if (slotBtn){
+      const t = slotBtn.dataset.time || '';
+      const timeInput = document.getElementById('chosen-time');
+      if (timeInput) timeInput.value = t;
+    }
+  });
+
+  // بعد از بارگذاری پارتشیال ساعت‌ها، اگر تاریخ انتخابی خالی بود، اولین روز اسلایدر را ست کن
+  document.body.addEventListener('htmx:afterSwap', (e)=>{
+    if (e.detail && e.detail.target && e.detail.target.id === 'timeslots') {
+      const chosen = document.getElementById('chosen-date');
+      if (chosen && !chosen.value) {
+        const firstDay = document.querySelector('.day-chip');
+        if (firstDay){
+          firstDay.classList.add('btn-primary');
+          chosen.value = firstDay.dataset.date || '';
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

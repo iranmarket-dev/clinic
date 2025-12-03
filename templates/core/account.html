@@ -1,0 +1,51 @@
+# templates/core/account.html
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-md-3">
+    <div class="list-group small">
+      <a href="{% url 'account' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account' %}active{% endif %}">داشبورد</a>
+      <a href="{% url 'account_appointments' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_appointments' %}active{% endif %}">نوبت‌ها</a>
+      <a href="{% url 'account_profile' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_profile' %}active{% endif %}">ویرایش پروفایل</a>
+      <a href="{% url 'account_billing' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_billing' %}active{% endif %}">پرداخت‌ها</a>
+      <a href="{% url 'account_files' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_files' %}active{% endif %}">مدارک</a>
+      <a href="{% url 'account_security' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_security' %}active{% endif %}">امنیت</a>
+    </div>
+  </div>
+
+  <div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">خوش آمدی {{ request.user.first_name|default:request.user.username }} 👋</h5>
+      <div class="btn-group">
+        <a href="{% url 'booking_page' %}" class="btn btn-sm btn-outline-primary">رزرو ویزیت</a>
+        <a href="{% url 'account_profile' %}" class="btn btn-sm btn-outline-secondary">ویرایش پروفایل</a>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h6 class="card-title">نوبت‌های پیشِ‌رو</h6>
+            <p class="text-muted small mb-2">خلاصه‌ای از نوبت‌هایتان</p>
+            <a href="{% url 'account_appointments' %}" class="btn btn-sm btn-primary">مشاهده نوبت‌ها</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h6 class="card-title">پرداخت‌ها و فاکتورها</h6>
+            <p class="text-muted small mb-2">تراکنش‌ها و فاکتورهای شما</p>
+            <a href="{% url 'account_billing' %}" class="btn btn-sm btn-primary">مشاهده پرداخت‌ها</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

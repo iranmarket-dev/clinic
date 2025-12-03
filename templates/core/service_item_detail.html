@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% load thumbnail %}
+{% load richtext %}
+
+{% block title %}{{ item.name }} — خدمات کلینیک{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item">
+      <a href="{% url 'home' %}">صفحه اصلی</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'service_detail' item.category.slug %}">{{ item.category.name }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+      {{ item.name }}
+    </li>
+  </ol>
+</nav>
+
+<section class="mb-4">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+        <div class="card-body">
+          <h1 class="h5 fw-bold mb-3">{{ item.name }}</h1>
+
+          <figure class="mb-3">
+            {% if item.image %}
+              {% thumbnail item.image "960x540" as im %}
+                <img
+                  src="{{ im.url }}"
+                  width="{{ im.width }}" height="{{ im.height }}"
+                  alt="{{ item.name }}"
+                  loading="lazy" decoding="async"
+                  class="w-100 rounded-3 object-fit-contain bg-light">
+              {% endthumbnail %}
+            {% else %}
+              <img
+                src="{% static 'img/placeholders/service-16x9.jpg' %}"
+                alt="{{ item.name }}"
+                loading="lazy" decoding="async"
+                class="w-100 rounded-3 object-fit-contain bg-light">
+            {% endif %}
+          </figure>
+
+          {% if item.short %}
+            <p class="text-secondary small mb-0">{{ item.short }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body">
+          <h2 class="h6 fw-bold mb-3">توضیحات کامل خدمت</h2>
+          <div class="content-body small text-secondary">
+            {{ item.desc|md }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">نمونه‌کارها</h2>
+    {% if samples %}
+      <span class="badge bg-light text-secondary border">
+        {{ samples|length }} تصویر
+      </span>
+    {% endif %}
+  </div>
+
+  {% if samples %}
+    <div class="row g-3">
+      {% for s in samples %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+            {% thumbnail s.image "480x480" crop="center" as im %}
+              <img
+                src="{{ im.url }}"
+                width="{{ im.width }}" height="{{ im.height }}"
+                alt="{{ s.alt|default:item.name }}"
+                loading="lazy" decoding="async"
+                class="w-100 h-100 object-fit-cover">
+            {% endthumbnail %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info rounded-3 shadow-sm mb-0">
+      هنوز نمونه‌کاری برای این خدمت ثبت نشده است.
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

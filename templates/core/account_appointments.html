@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- سایدبار -->
+  <div class="col-md-3">
+    <div class="list-group small">
+      <a href="{% url 'account' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account' %}active{% endif %}">داشبورد</a>
+      <a href="{% url 'account_appointments' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_appointments' %}active{% endif %}">نوبت‌ها</a>
+      <a href="{% url 'account_profile' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_profile' %}active{% endif %}">ویرایش پروفایل</a>
+      <a href="{% url 'account_billing' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_billing' %}active{% endif %}">پرداخت‌ها</a>
+      <a href="{% url 'account_files' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_files' %}active{% endif %}">مدارک</a>
+      <a href="{% url 'account_security' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_security' %}active{% endif %}">امنیت</a>
+    </div>
+  </div>
+
+  <!-- محتوای اصلی -->
+  <div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">نوبت‌های من</h5>
+      <div class="d-flex gap-2">
+        <a href="{% url 'booking_page' %}" class="btn btn-sm btn-primary">رزرو نوبت جدید</a>
+        <button id="editSelectedBtn" class="btn btn-sm btn-warning" disabled>ویرایش نوبت</button>
+      </div>
+    </div>
+
+    {% if appointments %}
+      <div class="table-responsive">
+        <table class="table table-striped align-middle" id="apptTable">
+          <thead>
+            <tr>
+              <th style="width:48px;">انتخاب</th>
+              <th>تاریخ (شمسی)</th>
+              <th>ساعت</th>
+              <th>نوع خدمت</th>
+              <th>وضعیت</th>
+              <th class="text-end">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in appointments %}
+              <tr data-edit-url="{% url 'booking_page' %}?edit={{ a.id }}">
+                <td>
+                  <input type="checkbox" class="appt-check" value="{{ a.id }}" aria-label="انتخاب نوبت">
+                </td>
+                <td>{{ a.jalali_date }}</td>
+                <td>{{ a.appointment_time|time:"H:i" }}</td>
+                <td>
+                  {% if a.service_type %}
+                    {{ a.get_service_type_display }}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if a.status == "reserved" %}
+                    <span class="badge bg-success">{{ a.get_status_display }}</span>
+                  {% elif a.status == "edited" %}
+                    <span class="badge bg-info text-dark">{{ a.get_status_display }}</span>
+                  {% elif a.status == "cancelled" %}
+                    <span class="badge bg-danger">{{ a.get_status_display }}</span>
+                  {% elif a.status == "completed" %}
+                    <span class="badge bg-secondary">{{ a.get_status_display }}</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark">{{ a.status|default:"—" }}</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'cancel_appointment' a.id %}" class="btn btn-sm btn-outline-danger"
+                     onclick="return confirm('آیا از لغو این نوبت اطمینان دارید؟');">لغو</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info">هیچ نوبتی ثبت نشده است.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block body_extra %}
+<script>
+  (function(){
+    const checks = document.querySelectorAll('.appt-check');
+    const editBtn = document.getElementById('editSelectedBtn');
+
+    function updateButton() {
+      const selected = [...checks].filter(c => c.checked);
+      editBtn.disabled = (selected.length !== 1); // باید دقیقاً یکی انتخاب شود
+    }
+
+    checks.forEach(ch => {
+      ch.addEventListener('change', (e) => {
+        // فقط اجازه انتخاب یک نوبت (تک انتخاب)
+        if (e.target.checked) {
+          checks.forEach(other => { if (other !== e.target) other.checked = false; });
+        }
+        updateButton();
+      });
+    });
+
+    editBtn.addEventListener('click', () => {
+      const selected = [...checks].find(c => c.checked);
+      if (!selected) return;
+      const row = selected.closest('tr');
+      const editUrl = row?.getAttribute('data-edit-url');
+      if (editUrl) {
+        window.location.href = editUrl; // هدایت به صفحه جدید ویرایش نوبت
+      }
+    });
+  })();
+</script>
+{% endblock %}

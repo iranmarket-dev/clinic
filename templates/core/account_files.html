@@ -1,0 +1,30 @@
+# templates/core/account_files.html
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-3"><div class="list-group small">
+  <a href="{% url 'account' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account' %}active{% endif %}">داشبورد</a>
+  <a href="{% url 'account_appointments' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_appointments' %}active{% endif %}">نوبت‌ها</a>
+  <a href="{% url 'account_profile' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_profile' %}active{% endif %}">پروفایل</a>
+  <a href="{% url 'account_billing' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_billing' %}active{% endif %}">پرداخت‌ها</a>
+  <a href="{% url 'account_files' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_files' %}active{% endif %}">مدارک</a>
+  <a href="{% url 'account_security' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'account_security' %}active{% endif %}">امنیت</a>
+</div></div>
+  <div class="col-md-9">
+    <h5 class="mb-3">مدارک و فایل‌ها</h5>
+    {% if user_files %}
+      <ul class="list-group">
+        {% for f in user_files %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ f.name }}</span>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ f.url }}">دانلود</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="alert alert-info">هنوز مدرکی بارگذاری نشده است.</div>
+    {% endif %}
+    <div class="alert alert-secondary mt-3 small">* برای بارگذاری مدارک، اتصال به فضای ذخیره‌سازی/مدل فایل لازم است.</div>
+  </div>
+</div>
+{% endblock %}

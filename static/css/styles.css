@@ -1,0 +1,457 @@
+/* =========================================================
+   THEME: Core Variables & Base (Clinic Blue Palette)
+   ========================================================= */
+
+/* Theme Colors (based on TURQUOISE / SLATE BLUE / PLATINUM / GLACIER / ICE BLUE) */
+:root {
+  /* Brand palette from the image */
+  --turquoise:   #447F98;  /* TURQUOISE (primary brand) */
+  --slate-blue:  #629BB6;  /* SLATE BLUE (buttons, accents) */
+  --platinum:    #DADEE1;  /* PLATINUM (soft borders / surfaces) */
+  --glacier:     #89BDE1;  /* GLACIER (section backgrounds) */
+  --ice-blue:    #D6EBF3;  /* ICE BLUE (page background) */
+
+  /* Derived theme tokens */
+  --brand:        var(--turquoise);             /* Header / main brand */
+  --brand-light:  var(--slate-blue);            /* Primary buttons */
+  --brand-hover:  #3a6f8a;                      /* Slightly darker turquoise for hover */
+  --text-dark:    #1E293B;                      /* Body text */
+  --bg-light:     var(--ice-blue);              /* App background */
+  --footer-bg:    #123043;                      /* Deep desaturated blue for footer */
+  --radius:       1rem;
+
+  /* Auth/Forms palette (soft blue gradients) */
+  --grad-1:       var(--turquoise);             /* Title gradient L */
+  --grad-2:       var(--slate-blue);            /* Title gradient R */
+  --soft-1:       #EDF4F8;                      /* Chip bg 1 (light ice blue) */
+  --soft-2:       #E0ECF4;                      /* Chip bg 2 (light glacier) */
+  --ring:         var(--platinum);              /* Subtle borders */
+  --glass:        rgba(255,255,255,.85);        /* Glass cards */
+}
+
+/* Typography */
+@font-face {
+  font-family: 'B Nazanin';
+  src:
+    url('../fonts/bnazanin/BNazanin.woff2') format('woff2'),
+    url('../fonts/bnazanin/BNazanin.woff') format('woff');
+  font-display: swap;
+}
+
+html {
+  font-size: 17px;
+  scroll-behavior: smooth; /* Smooth anchor scroll */
+}
+
+body {
+  font-family: 'B Nazanin', 'Vazirmatn', system-ui, sans-serif;
+  line-height: 1.8;
+  background: var(--bg-light);
+  color: var(--text-dark);
+}
+
+/* Utilities */
+.rounded-4 { border-radius: var(--radius) !important; }
+.object-fit-cover { object-fit: cover; }
+.object-fit-contain { object-fit: contain; }
+
+.text-brand { color: var(--brand) !important; }
+.text-decoration_none { text-decoration: none; }
+
+/* =========================================================
+   Header / Navbar
+   ========================================================= */
+.navbar {
+  background: var(--brand) !important;
+  color: #fff;
+}
+.navbar .nav-link {
+  color: rgba(255,255,255,.9) !important;
+  transition: color .2s ease;
+}
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: #fff !important;
+  font-weight: 600;
+}
+.navbar-brand span,
+.navbar-brand small { color: #fff; }
+
+.navbar-nav > li {
+  margin-inline: 0.75rem;
+}
+.navbar .btn { margin-right: 0.5rem; }
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+.btn-brand,
+.btn-primary {
+  background-color: var(--brand-light);
+  border-color: var(--brand-light);
+  color: #fff;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+.btn-brand:hover,
+.btn-primary:hover {
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: #fff;
+}
+
+/* Gradient Button (auth-like) */
+.btn-gradient{
+  background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
+  color:#fff; border:0;
+}
+.btn-gradient:hover{ opacity:.95; color:#fff; }
+
+/* =========================================================
+   Cards & Generic UI
+   ========================================================= */
+.card {
+  border: none;
+  box-shadow: 0 2px 6px rgba(0,0,0,.05);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+}
+.placeholder-card {
+  border: 1px dashed #e2e8f0;
+  background: #f1f5f9;
+  border-radius: var(--radius);
+}
+.mini-card {
+  border: 1px solid #e2e8f0;
+  border-radius: .9rem;
+  padding: 1rem;
+  background: #fff;
+  text-align: center;
+}
+
+/* Glass card */
+.glass{
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: var(--glass);
+  border: 1px solid rgba(228,228,231,.9);
+  box-shadow: 0 10px 25px rgba(17,24,39,.06);
+}
+
+/* Divider & Chips */
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,#e5e7eb,transparent);
+  margin:1rem 0 1.25rem;
+}
+.chip{
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.35rem .7rem; border-radius:.75rem; font-size:.85rem;
+  background:linear-gradient(90deg,var(--soft-1),var(--soft-2));
+  border:1px solid #e5e7eb;
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+footer {
+  background: var(--footer-bg);
+  color: #e2e8f0;
+}
+footer a {
+  color: #93c5fd;
+  transition: color .2s;
+}
+footer a:hover { color: #fff; }
+
+/* =========================================================
+   Home Hero / Teaser
+   ========================================================= */
+.home-hero {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(68,127,152,.15),   /* turquoise */
+      rgba(137,189,225,.20)   /* glacier */
+    ),
+    var(--bg-light);
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 2vw + 1rem, 2rem);
+}
+
+.teaser {
+  position: relative;
+  background: var(--glacier);
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+.teaser .play .btn {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  border: 0;
+  box-shadow: 0 10px 20px rgba(0,0,0,.1);
+}
+.teaser .play .btn i {
+  font-size: 32px;
+  color: var(--brand);
+}
+
+/* Overlay gradient for captions on video */
+.teaser-gradient{
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.25) 100%);
+  pointer-events: none;
+}
+
+/* =========================================================
+   Hero Slider
+   ========================================================= */
+.hero-slider .hero-slide{
+  position: relative;
+  min-height: clamp(260px, 42vw, 520px);
+  height: 380px;                 /* base height */
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 992px) {
+  .hero-slider .hero-slide { height: 430px; }
+}
+.hero-slider .hero-overlay{
+  position:absolute; inset:0;
+  background: linear-gradient(
+    90deg,
+    rgba(12,37,57,.70),   /* deep blue derived from brand */
+    rgba(12,37,57,.25)
+  );
+}
+
+/* Bootstrap carousel caption, RTL alignment */
+#heroSlider .carousel-caption{
+  position: absolute; inset: 0 auto auto 0;
+  left: 0; right: auto; bottom: 0;
+  padding: 2rem 2rem 2.25rem;
+  max-width: 640px;
+  text-align: right;
+}
+#heroSlider h2 { color:#fff; }
+#heroSlider p  { color:#eef2ff; }
+
+.carousel .card { transition: transform .25s ease; }
+.carousel .card:hover { transform: translateY(-3px); }
+
+/* =========================================================
+   Play / Replay Glass Buttons (single source of truth)
+   ========================================================= */
+.btn-play-glass,
+.btn-replay-glass{
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background: rgba(255,255,255,.55);
+  border: 1px solid rgba(255,255,255,.7);
+  width: 84px; height: 84px; border-radius: 50%;
+  display: grid; place-items: center;
+  transition: transform .15s ease, background .2s ease;
+}
+.btn-play-glass:hover,
+.btn-replay-glass:hover{
+  transform: scale(1.05);
+  background: rgba(255,255,255,.75);
+}
+
+/* =========================================================
+   Content Body (articles, CMS blocks)
+   ========================================================= */
+.content-body p {
+  margin-bottom: .85rem;
+  line-height: 1.9;
+}
+.content-body h3,
+.content-body h4 {
+  margin: 1rem 0 .5rem;
+  font-weight: 700;
+}
+.content-body ul,
+.content-body ol {
+  padding-inline-start: 1.25rem;
+  margin: .75rem 0 .9rem;
+}
+.content-body li { margin: .25rem 0; }
+.content-body a {
+  color: var(--brand-light);
+  text-decoration: underline;
+}
+
+/* =========================================================
+   Auth / Forms
+   ========================================================= */
+.auth-wrap { min-height: 60vh; }
+.auth-card { background: #fff; }
+.auth-header {
+  background: linear-gradient(
+    135deg,
+    rgba(68,127,152,1) 0%,   /* turquoise */
+    rgba(137,189,225,1) 100% /* glacier */
+  );
+  border-bottom: 1px solid rgba(255,255,255,.2);
+}
+.auth-card .form-label { color: var(--text-dark); font-weight: 600; }
+.auth-card .form-control {
+  padding: .65rem .9rem;
+  border-radius: .75rem;
+}
+.auth-card .form-control:focus {
+  border-color: var(--brand-light);
+  box-shadow: 0 0 0 .25rem rgba(98,155,182,.25); /* slate-blue glow */
+}
+.auth-card .btn.btn-brand {
+  padding: .7rem 1rem;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+/* Appointment block aligned with blue palette */
+.appointment-wrap.auth-wrap{
+  background:
+    radial-gradient(900px 400px at 110% -10%, rgba(68,127,152,.16), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, rgba(137,189,225,.18), transparent 60%),
+    linear-gradient(180deg, #ffffff, #f5f9fc);
+  border:1px solid var(--ring);
+}
+
+/* Title gradient text */
+.title-gradient{
+  background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Inputs focus harmony across the app */
+.form-control:focus,
+.form-select:focus{
+  box-shadow: 0 0 0 .25rem rgba(98,155,182,.25);
+  border-color: var(--brand-light);
+}
+
+/* =========================================================
+   Truncation Helpers (fix VSCode warning)
+   ========================================================= */
+.text-truncate-2{
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;                 /* standard property */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* =========================================================
+   Image helpers for services / equipment
+   ========================================================= */
+
+/* قاب نهایی برای عکس خدمات:
+   - نسبت ۷:۵
+   - روی دسکتاپ حداکثر ۷۰۰×۵۰۰
+   - عکس همیشه وسط قاب، بدون کراپ */
+.service-photo-frame {
+  width: 100%;
+  max-width: 700px;       /* عرض <= ۷۰۰ */
+  aspect-ratio: 7 / 5;    /* ارتفاع = ۵۰۰ وقتی عرض ۷۰۰ باشه */
+  margin: 0 auto 1rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #f9fafb;
+}
+
+/* خود عکس:
+   - اگر بزرگ‌تر از قاب باشد، کوچک می‌شود
+   - هر دو بُعدش همیشه <= قاب است
+   - بدون برش، وسط قاب */
+.service-photo {
+  display: block;
+  max-width: 100%;   /* => عرض <= ۷۰۰ */
+  max-height: 100%;  /* => ارتفاع <= ۵۰۰ */
+  object-fit: contain;
+  object-position: center;
+}
+
+.gallery-photo { max-height: 70vh; }
+.equip-photo   { max-height: 280px; }
+
+/* =========================================================
+   Responsive tweaks
+   ========================================================= */
+@media (max-width: 575.98px) {
+  .auth-header { padding: 1.25rem !important; }
+  .auth-card .btn.btn-brand { padding: .65rem .9rem; }
+  .card .h5 { font-size: 1.05rem; }
+}
+
+/* =========================================================
+   Motion preferences (accessibility)
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* =========================================================
+   Mobile bottom navigation
+   ========================================================= */
+
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
+  border-top: 1px solid var(--platinum);
+  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.12);
+  z-index: 1030;
+}
+
+.mobile-bottom-nav-inner {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0.35rem 0.75rem 0.45rem;
+}
+
+.mobile-bottom-link {
+  flex: 1 1 0;
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.8rem;
+  color: var(--text-dark);
+}
+
+.mobile-bottom-link .icon {
+  display: block;
+  font-size: 1.3rem;
+  margin-bottom: 0.1rem;
+}
+
+.mobile-bottom-link .label {
+  display: block;
+  line-height: 1.2;
+}
+
+.mobile-bottom-link:active,
+.mobile-bottom-link:focus,
+.mobile-bottom-link:hover {
+  color: var(--brand);
+}
+
+/* جا برای نوار پایین روی موبایل */
+@media (max-width: 991.98px) {
+  body {
+    padding-bottom: 64px; /* تا محتوا زیر منو قایم نشه */
+  }
+}

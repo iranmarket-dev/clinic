@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+<div class="container my-5">
+    <div class="row g-4 align-items-start justify-content-center">
+    <div class="col-lg-7">
+        <h2 class="h3 fw-bold mb-2 title-gradient text-center">ثبت نوبت جدید</h2>
+        <div class="card glass rounded-4 border-0 shadow-lg overflow-hidden">
+          <div class="card-body p-3 p-sm-4 p-md-4">
+
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+              {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+              {% csrf_token %}
+
+              <!-- فیلدهای مخفی اصلی مدل/فرم (بدون تغییر) -->
+              {{ form.appointment_date }}
+              {{ form.appointment_time }}
+
+              <div class="row">
+                <!-- اطلاعات پایه (بدون تغییر) -->
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    {{ form.name.label_tag }}
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="text-danger">{{ form.name.errors }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    {{ form.phone.label_tag }}
+                    {{ form.phone }}
+                    {% if form.phone.errors %}<div class="text-danger">{{ form.phone.errors }}</div>{% endif %}
+                  </div>
+                </div>
+
+                <!-- نوع خدمت و کانال (بدون تغییر) -->
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    {{ form.service_type.label_tag }}
+                    {{ form.service_type }}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    {{ form.channel.label_tag }}
+                    {{ form.channel }}
+                  </div>
+                </div>
+
+                <!-- تاریخ نوبت: عین signup -->
+                <div class="col-12">
+                  <div class="form-group mb-3">
+                    <label class="form-label" for="preferred_date">تاریخ نوبت (شمسی)</label>
+                    <div class="input-group">
+                      <input
+                        id="preferred_date"
+                        type="text"
+                        name="preferred_date"
+                        class="form-control"
+                        placeholder="مثال: ۱۴۰۳/۰۷/۲۵"
+                        value="{{ form.preferred_date.value|default:'' }}"
+                        autocomplete="off"
+                      />
+                      <span class="input-group-text" id="calendar-toggle" style="cursor:pointer;">📅</span>
+                    </div>
+                    <!-- فیلد کمکی اختیاری جهت نمایش ISO -->
+                    <input type="hidden" id="preferred_date_iso" name="preferred_date_iso" />
+                  </div>
+                </div>
+
+                <!-- زمان نوبت (بدون تغییر) -->
+                <div class="col-12">
+                  <div class="form-group mb-3">
+                    <label for="id_preferred_time">ساعت</label>
+                    {{ form.preferred_time }}
+                    <small id="timeError" class="text-danger d-none"></small>
+                  </div>
+                </div>
+
+                <!-- موضوع و توضیحات (بدون تغییر) -->
+                <div class="col-12">
+                  <div class="form-group mb-3">
+                    {{ form.subject.label_tag }}
+                    {{ form.subject }}
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group mb-4">
+                    {{ form.message.label_tag }}
+                    {{ form.message }}
+                  </div>
+                </div>
+
+                <!-- دکمه‌ها: استایل هماهنگ با signup -->
+                <div class="col-12 d-flex gap-2">
+                  <button type="submit" class="btn btn-gradient py-2 px-3">ثبت نوبت</button>
+                  <a href="{% url 'account_appointments' %}" class="btn btn-secondary">انصراف</a>
+                </div>
+              </div>
+            </form>
+
+          </div>
+        </div>
+        <div class="hint mt-2">* با ثبت نوبت، شرایط استفاده و سیاست حریم خصوصی را می‌پذیرید.</div>
+      </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block body_extra %}
+  <!-- بارگذاری دقیقاً مثل signup -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+
+  <script>
+  // --- تبدیل خالص جلالی/میلادی (بدون Date/Timezone) — همانِ signup ---
+  function j2g(jy, jm, jd){
+    jy = parseInt(jy,10); jm = parseInt(jm,10); jd = parseInt(jd,10);
+    var gy, gm, gd, g_day_no, j_day_no, sal_a, leap;
+    jy -= 979; jm -= 1; jd -= 1;
+    j_day_no = 365*jy + Math.floor(jy/33)*8 + Math.floor(((jy%33)+3)/4);
+    var jm_days = [31,31,31,31,31,31,30,30,30,30,30,29];
+    for (var i=0; i<jm; ++i) j_day_no += jm_days[i];
+    j_day_no += jd;
+    g_day_no = j_day_no + 79;
+    gy = 1600 + 400*Math.floor(g_day_no/146097); g_day_no %= 146097;
+    leap = true;
+    if (g_day_no >= 36525){
+      g_day_no--; gy += 100*Math.floor(g_day_no/36524); g_day_no %= 36524;
+      if (g_day_no >= 365) g_day_no++; else leap = false;
+    }
+    gy += 4*Math.floor(g_day_no/1461); g_day_no %= 1461;
+    if (g_day_no >= 366){ leap = false; g_day_no -= 366; gy += Math.floor(g_day_no/365); g_day_no %= 365; }
+    sal_a = [0,31,(leap?29:28),31,30,31,30,31,31,30,31,30,31];
+    for (gm=1; gm<=12 && g_day_no >= sal_a[gm]; gm++) g_day_no -= sal_a[gm];
+    gd = g_day_no+1;
+    function pad(n){ return (n<10?'0':'')+n; }
+    return gy + '-' + pad(gm) + '-' + pad(gd);
+  }
+  function g2j(gy, gm, gd){
+    gy = parseInt(gy,10); gm = parseInt(gm,10); gd = parseInt(gd,10);
+    var g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+    var jy = (gy<=1600)?0:979; gy -= (gy<=1600)?621:1600;
+    var gy2 = (gm>2)?(gy+1):gy;
+    var days = 365*gy + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + g_d_m[gm-1];
+    var jy2 = jy + 33*Math.floor(days/12053); days %= 12053;
+    jy2 += 4*Math.floor(days/1461); days %= 1461;
+    if (days > 365){ jy2 += Math.floor((days-1)/365); days = (days-1)%365; }
+    var jm = (days<186)? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+    var jd = 1 + ((days<186)? (days%31) : ((days-186)%30));
+    function pad(n){ return (n<10?'0':'')+n; }
+    return {jy: jy2+1, jm: jm, jd: jd, str: (jy2+1)+'/'+pad(jm)+'/'+pad(jd)};
+  }
+  function normalizeDigits(s){
+    var map = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+    return (s||'').replace(/[۰-۹٠-٩]/g, function(d){ return map[d]||d; });
+  }
+
+  (function(){
+    var $input, $hid;
+
+    function prefillFromHidden(){
+      var g = ($hid.val() || '').trim(); // yyyy-mm-dd
+      if(!g) return;
+      var p = g.split('-');
+      if(p.length !== 3) return;
+      var j = g2j(p[0], p[1], p[2]);
+      $input.val(j.str);
+      // نمایش اختیاری ISO برای دیباگ
+      jQuery('#preferred_date_iso').val(g);
+    }
+
+    function writeHiddenFromVisible(){
+      var v = normalizeDigits($input.val()).trim(); // 1403/07/25
+      var m = v.match(/^(\d{4})[\/\.-](\d{1,2})[\/\.-](\d{1,2})$/);
+      if(m){
+        var iso = j2g(m[1], m[2], m[3]); // yyyy-mm-dd
+        $hid.val(iso);                          // ست‌کردن در فیلد فرم اصلی appointment_date
+        jQuery('#preferred_date_iso').val(iso); // نمایش اختیاری برای دیباگ
+      }
+    }
+
+    function initPicker(){
+      if ($input.data('datepicker')) return;
+      $input.persianDatepicker({
+        format: 'YYYY/MM/DD',
+        initialValue: false,
+        autoClose: true,
+        calendar: { persian: { locale: 'fa', leapYearMode: 'algorithmic' } },
+        toolbox: { calendarSwitch: { enabled: false } },
+        onSelect: function(){ writeHiddenFromVisible(); }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){
+      $input = jQuery('#preferred_date');
+      $hid   = jQuery('input[name="appointment_date"]');
+      if(!$input.length || !$hid.length) return;
+
+      prefillFromHidden();   // اگر قبلاً مقدار ISO دارید، ورودی شمسی را پر کن
+      initPicker();          // راه‌اندازی تقویم
+      $input.on('input change', writeHiddenFromVisible); // تایپ دستی هم پوشش داده می‌شود
+
+      // بازکردن تقویم با کلیک روی آیکون
+      jQuery('#calendar-toggle').on('click', function(e){
+        e.preventDefault();
+        $input.persianDatepicker('show');
+      });
+
+      // همگام‌سازی ساعت با فیلد appointment_time (بدون تغییر)
+      jQuery('#id_preferred_time').on('change', function(){
+        jQuery('input[name="appointment_time"]').val(jQuery(this).val());
+      });
+
+      // اعتبارسنجی حداقلی (بدون تغییر)
+      jQuery('form').on('submit', function(e){
+        if (!$input.val()){
+          e.preventDefault(); alert('لطفاً تاریخ را انتخاب کنید'); return false;
+        }
+        if (!jQuery('#id_preferred_time').val()){
+          e.preventDefault(); alert('لطفاً ساعت را انتخاب کنید'); return false;
+        }
+      });
+    });
+  })();
+  </script>
+{% endblock %}

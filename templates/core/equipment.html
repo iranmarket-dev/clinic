@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+{% load thumbnail %}
+{% load richtext %}
+
+{% block title %}تجهیزات کلینیک — دکتر حاتم رخ‌افروز{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">صفحه اصلی</a></li>
+    <li class="breadcrumb-item active" aria-current="page">تجهیزات</li>
+  </ol>
+</nav>
+
+<h1 class="h4 fw-bold mb-4">تجهیزات کلینیک</h1>
+
+{% if items %}
+  <div class="row g-4">
+    {% for it in items %}
+      {% with cid=it.slug|default:forloop.counter %}
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body">
+
+            {# عنوان #}
+            <h2 class="h6 fw-bold mb-3">{{ it.name }}</h2>
+
+            {# تصویر #}
+            <figure class="mb-3">
+              {% if it.image %}
+                {% thumbnail it.image "960x540" as im %}
+                  <img
+                    src="{{ im.url }}"
+                    width="{{ im.width }}" height="{{ im.height }}"
+                    alt="{{ it.name }}"
+                    loading="lazy" decoding="async"
+                    class="w-100 rounded-3 object-fit-contain bg-light equip-photo">
+                {% endthumbnail %}
+              {% else %}
+                <img
+                  src="{% static 'img/placeholders/equip-16x9.jpg' %}"
+                  alt="{{ it.name }}"
+                  loading="lazy" decoding="async"
+                  class="w-100 rounded-3 object-fit-contain bg-light equip-photo">
+              {% endif %}
+            </figure>
+
+            {# خلاصه کوتاه #}
+            {% if it.short %}
+              <p class="text-secondary small mb-3">{{ it.short }}</p>
+            {% else %}
+              <p class="text-secondary small mb-3">
+                {{ it.desc|striptags|truncatechars:120 }}
+              </p>
+            {% endif %}
+
+            {# آکاردئون توضیحات / ویژگی‌ها #}
+            <div class="accordion accordion-flush mt-2" id="equip-{{ cid }}-accordion">
+
+              {# آیتم ۱: توضیحات #}
+              <div class="accordion-item">
+                <h3 class="accordion-header" id="heading-desc-{{ cid }}">
+                  <button
+                    class="accordion-button py-2 px-3 small"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapse-desc-{{ cid }}"
+                    aria-expanded="true"
+                    aria-controls="collapse-desc-{{ cid }}">
+                    توضیحات
+                  </button>
+                </h3>
+                <div
+                  id="collapse-desc-{{ cid }}"
+                  class="accordion-collapse collapse"
+                  aria-labelledby="heading-desc-{{ cid }}"
+                  data-bs-parent="#equip-{{ cid }}-accordion">
+                  <div class="accordion-body small text-secondary">
+                    {{ it.desc|md }}
+                  </div>
+                </div>
+              </div>
+
+              {# آیتم ۲: ویژگی‌ها #}
+              {% if it.specs %}
+              <div class="accordion-item">
+                <h3 class="accordion-header" id="heading-specs-{{ cid }}">
+                  <button
+                    class="accordion-button collapsed py-2 px-3 small"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapse-specs-{{ cid }}"
+                    aria-expanded="false"
+                    aria-controls="collapse-specs-{{ cid }}">
+                    ویژگی‌ها
+                  </button>
+                </h3>
+                <div
+                  id="collapse-specs-{{ cid }}"
+                  class="accordion-collapse collapse"
+                  aria-labelledby="heading-specs-{{ cid }}"
+                  data-bs-parent="#equip-{{ cid }}-accordion">
+                  <div class="accordion-body small text-secondary">
+                    {{ it.specs|md }}
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+
+            {# دکمه لینک به صفحه جزئیات (اختیاری) #}
+            <div class="mt-3">
+              <a href="{% url 'equipment_detail' it.slug %}"
+                 class="btn btn-light btn-sm text-brand">
+                صفحه کامل دستگاه
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info rounded-3 shadow-sm">هیچ تجهیزی ثبت نشده است.</div>
+{% endif %}
+{% endblock %}
