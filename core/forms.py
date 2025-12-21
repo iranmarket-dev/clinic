@@ -1,4 +1,4 @@
-# forms.py
+# core/forms.py
 from datetime import date
 from jalali_date.widgets import AdminJalaliDateWidget
 from django import forms
@@ -11,7 +11,24 @@ User = get_user_model()
 
 
 # =========================
-# ثبت‌نام کاربر (بدون تاریخ تولد؛ فقط «سن»)
+# Helpers
+# =========================
+def normalize_digits(s: str) -> str:
+    """تبدیل ارقام فارسی/عربی به انگلیسی + trim"""
+    if not s:
+        return ""
+    fa = "۰۱۲۳۴۵۶۷۸۹"
+    ar = "٠١٢٣٤٥٦٧٨٩"
+    out = s.strip()
+    for i, d in enumerate(fa):
+        out = out.replace(d, str(i))
+    for i, d in enumerate(ar):
+        out = out.replace(d, str(i))
+    return out
+
+
+# =========================
+# ثبت‌نام کاربر (نام کاربری = شماره موبایل، بدون ایمیل، بدون phone جدا)
 # =========================
 class SignupForm(UserCreationForm):
     # فیلدهای User
@@ -23,23 +40,29 @@ class SignupForm(UserCreationForm):
         label='نام خانوادگی', max_length=30, required=True,
         widget=forms.TextInput(attrs={"class": "form-control", "id": "id_last_name", "placeholder": "مثلاً رضایی"})
     )
-    email = forms.EmailField(
-        label='ایمیل', required=True,
-        widget=forms.EmailInput(attrs={"class": "form-control", "id": "id_email", "placeholder": "you@example.com"})
-    )
+
+    # username == شماره موبایل
     username = forms.CharField(
-        label='نام کاربری', required=True,
-        widget=forms.TextInput(attrs={"class": "form-control", "id": "id_username", "placeholder": "نام کاربری دلخواه"})
+        label='شماره موبایل', required=True,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "id": "id_username",
+            "placeholder": "مثلاً 09123456789",
+            "inputmode": "numeric",
+            "dir": "ltr",
+        })
     )
 
     # فیلدهای Profile
-    phone = forms.CharField(
-        label='تلفن', max_length=20, required=True,
-        widget=forms.TextInput(attrs={"class": "form-control", "id": "id_phone", "placeholder": "09xxxxxxxxx"})
-    )
     national_id = forms.CharField(
         label='کد ملی', max_length=10, required=True,
-        widget=forms.TextInput(attrs={"class": "form-control", "id": "id_national_id", "placeholder": "۱۰ رقم"})
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "id": "id_national_id",
+            "placeholder": "۱۰ رقم",
+            "inputmode": "numeric",
+            "dir": "ltr",
+        })
     )
     age = forms.IntegerField(
         label="سن (سال)", min_value=1, max_value=120, required=True,
@@ -50,43 +73,64 @@ class SignupForm(UserCreationForm):
         model = User
         fields = (
             "first_name", "last_name",
-            "username", "email",
-            "phone", "national_id", "age",
+            "username",
+            "national_id", "age",
             "password1", "password2",
         )
 
     # ——— Validators
-    def clean_phone(self):
-        p = (self.cleaned_data.get('phone') or '').strip()
-        digits = ''.join(ch for ch in p if ch.isdigit())
-        if len(digits) < 10:
-            raise forms.ValidationError('شماره تلفن نامعتبر است.')
-        return p
+    def clean_username(self):
+        raw = self.cleaned_data.get('username') or ''
+        phone = normalize_digits(raw)
+        phone = phone.replace(" ", "").replace("-", "").replace("_", "")
+
+        # موبایل ایران: 09xxxxxxxxx
+        if not phone.isdigit() or len(phone) != 11 or not phone.startswith("09"):
+            raise forms.ValidationError('شماره موبایل معتبر وارد کنید (مثلاً 09123456789).')
+
+        if User.objects.filter(username__iexact=phone).exists():
+            raise forms.ValidationError('این شماره موبایل قبلاً ثبت شده است.')
+
+        return phone
 
     def clean_national_id(self):
-        nid = (self.cleaned_data.get('national_id') or '').strip()
+        raw = self.cleaned_data.get('national_id') or ''
+        nid = normalize_digits(raw).strip()
+
         if not nid.isdigit() or len(nid) != 10:
             raise forms.ValidationError('کد ملی باید ۱۰ رقمی و فقط عدد باشد.')
+
+        if Profile.objects.filter(national_id=nid).exists():
+            raise forms.ValidationError('این کد ملی قبلاً ثبت شده است.')
+
         return nid
 
     # ——— Save
     def save(self, commit=True):
         """
         - کاربر را می‌سازد
+        - ایمیل را خالی می‌گذارد
         - پروفایل را get_or_create می‌کند
-        - سن/کدملی/تلفن را مستقیم روی پروفایل ذخیره می‌کند
+        - سن/کدملی/تلفن را روی پروفایل ذخیره می‌کند
         """
         user = super().save(commit=False)
         user.first_name = (self.cleaned_data.get('first_name') or '').strip()
         user.last_name = (self.cleaned_data.get('last_name') or '').strip()
-        user.email = (self.cleaned_data.get('email') or '').strip()
+
+        # ایمیل را کلاً حذف کردیم
+        if hasattr(user, "email"):
+            user.email = ""
+
         if commit:
             user.save()
 
         profile, _ = Profile.objects.get_or_create(user=user)
         profile.national_id = self.cleaned_data.get('national_id')
-        profile.phone = self.cleaned_data.get('phone')
         profile.age = self.cleaned_data.get('age')
+
+        # تلفن = همان username
+        profile.phone = user.username
+
         if commit:
             profile.save()
         return user
@@ -98,49 +142,42 @@ class SignupForm(UserCreationForm):
 class UserBasicForm(forms.ModelForm):
     class Meta:
         model = User
-        # قبلاً: ['first_name', 'last_name', 'email']
-        fields = ['first_name', 'last_name', 'username', 'email']
+        fields = ['first_name', 'last_name', 'username']
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'نام'}),
             'last_name':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'نام خانوادگی'}),
-            # اگر نمی‌خواهی قابل ویرایش باشد، readonly بگذار:
-            'username':   forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'نام کاربری', 'readonly': True}),
-            'email':      forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'you@example.com'}),
+            'username':   forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'شماره موبایل',
+                'readonly': True,
+                'dir': 'ltr',
+            }),
         }
         labels = {
             'first_name': 'نام',
             'last_name':  'نام خانوادگی',
-            'username':   'نام کاربری',
-            'email':      'ایمیل',
+            'username':   'شماره موبایل',
         }
 
-    # اگر خواستی نام‌کاربری «قابل ویرایش» باشد، readonly را بردار
-    # و این ولیدیشن را اضافه کن تا یکتا بودن رعایت شود:
     def clean_username(self):
-        username = (self.cleaned_data.get('username') or '').strip()
-        # اگر readonly گذاشتی، همین مقدار فعلی را برگردان:
-        if self.fields['username'].widget.attrs.get('readonly'):
-            return self.instance.username
-        # در حالت قابل ویرایش:
-        if User.objects.exclude(pk=self.instance.pk).filter(username__iexact=username).exists():
-            raise forms.ValidationError('این نام‌کاربری قبلاً ثبت شده است.')
-        return username
+        # چون readonly است، همیشه مقدار فعلی را برگردان
+        return self.instance.username
 
 
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
-        # ⛔ birthdate کاملاً حذف شده؛ ✅ age اضافه شد
         fields = [
             'phone', 'national_id', 'age', 'gender',
             'emergency_phone', 'address', 'medical_history', 'allergies'
         ]
         widgets = {
-            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '09xxxxxxxxx'}),
-            'national_id': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '۱۰ رقم'}),
+            # phone را readonly می‌کنیم چون باید با username یکی بماند
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '09xxxxxxxxx', 'readonly': True, 'dir': 'ltr'}),
+            'national_id': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '۱۰ رقم', 'dir': 'ltr'}),
             'age': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 120, 'placeholder': 'مثلاً ۳۰', 'id': 'id_age'}),
             'gender': forms.Select(attrs={'class': 'form-control'}),
-            'emergency_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'تلفن ضروری'}),
+            'emergency_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'تلفن ضروری', 'dir': 'ltr'}),
             'address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'آدرس کامل'}),
             'medical_history': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'سابقه بیماری‌ها، داروهای مصرفی و ...'}),
             'allergies': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'حساسیت‌های دارویی، غذایی و ...'}),
@@ -156,12 +193,15 @@ class ProfileForm(forms.ModelForm):
             'allergies': 'حساسیت‌ها',
         }
 
+    def clean_phone(self):
+        # چون readonly است، مقدار فعلی پروفایل را نگه دار
+        return self.instance.phone
+
 
 # =========================
-# فرم ثبت نوبت (سازگار با قالب موجود)
+# فرم ثبت نوبت (بدون تغییر)
 # =========================
 class AppointmentForm(forms.ModelForm):
-    # فیلدهای کمکی برای UI (تاریخ شمسی و انتخاب ساعت نمایش)
     preferred_date = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={
@@ -189,8 +229,8 @@ class AppointmentForm(forms.ModelForm):
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'نام و نام خانوادگی'}),
             'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'شماره تلفن'}),
-            'appointment_date': forms.HiddenInput(attrs={'id': 'preferred_date_iso'}),  # مقدار ISO (yyyy-mm-dd) اینجا نوشته می‌شود
-            'appointment_time': forms.HiddenInput(),  # از preferred_time ست می‌کنیم
+            'appointment_date': forms.HiddenInput(attrs={'id': 'preferred_date_iso'}),
+            'appointment_time': forms.HiddenInput(),
             'service_type': forms.Select(attrs={'class': 'form-control'}),
             'channel': forms.Select(attrs={'class': 'form-control'}),
             'subject': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'موضوع نوبت'}),
@@ -209,25 +249,20 @@ class AppointmentForm(forms.ModelForm):
         user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
 
-        # پرکردن خودکار نام/تلفن از پروفایل
         if user and user.is_authenticated:
             self.fields['name'].initial = user.get_full_name() or user.username
             if hasattr(user, 'profile') and user.profile.phone:
                 self.fields['phone'].initial = user.profile.phone
 
-        # کلاس‌های کنترل
         for f in self.fields.values():
             if hasattr(f.widget, 'attrs'):
                 f.widget.attrs.setdefault('class', 'form-control')
 
-        # ساخت choices ساعت‌ها
         time_choices = [('', 'ساعت را انتخاب کنید')]
-        # صبح (8-13)
         for hour in range(8, 13):
             for minute in (0, 30):
                 t = f"{hour:02d}:{minute:02d}"
                 time_choices.append((t, t))
-        # عصر (16-21)
         for hour in range(16, 22):
             for minute in (0, 30):
                 t = f"{hour:02d}:{minute:02d}"
@@ -236,7 +271,6 @@ class AppointmentForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        # اگر preferred_time انتخاب شده ولی appointment_time مخفی خالی‌ست، انتقال بده
         if cleaned.get('preferred_time') and not cleaned.get('appointment_time'):
             cleaned['appointment_time'] = cleaned['preferred_time']
             self.data = self.data.copy()
@@ -251,10 +285,11 @@ class AppointmentForm(forms.ModelForm):
             obj.save()
         return obj
 
+
 class AppointmentEditForm(forms.ModelForm):
     class Meta:
         model = Appointment
-        fields = ['appointment_date', 'appointment_time', 'service_type']  # فقط این‌ها
+        fields = ['appointment_date', 'appointment_time', 'service_type']
         widgets = {
             'appointment_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'appointment_time': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),

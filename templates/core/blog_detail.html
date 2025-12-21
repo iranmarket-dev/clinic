@@ -1,0 +1,103 @@
+<div class="blog-page">
+    {% extends "base.html" %}
+    {% load static %}
+    {% load richtext %}
+
+    {% block title %}
+    {% if post.meta_title %}{{ post.meta_title }}{% else %}{{ post.title }}{% endif %}
+    {% endblock %}
+
+    {% block content %}
+    <div class="container my-4">
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">صفحه اصلی</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'blog_list' %}">وبلاگ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ post.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+
+        <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            {% if post.cover %}
+            <img src="{{ post.cover.url }}"
+                class="w-100"
+                style="max-height:360px;object-fit:cover;"
+                alt="{{ post.title }}"
+                loading="lazy" decoding="async">
+            {% endif %}
+
+            <div class="card-body p-4">
+
+            <h1 class="h4 fw-bold mb-2">{{ post.title }}</h1>
+
+            <div class="d-flex flex-wrap gap-2 align-items-center text-muted small mb-3">
+                {% if post.published_at %}
+                <span><i class="bi bi-calendar3"></i> {{ post.published_at|date:"Y/m/d" }}</span>
+                {% endif %}
+            </div>
+
+            {% if post.excerpt %}
+                <p class="text-secondary mb-4">{{ post.excerpt }}</p>
+            {% endif %}
+
+            <div class="content-body text-secondary">
+                {{ post.body|md }}
+            </div>
+
+            </div>
+        </article>
+
+        </div>
+
+        <div class="col-lg-4">
+
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-4">
+            <div class="fw-bold mb-2">دسترسی سریع</div>
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary" href="{% url 'booking_page' %}">
+                <i class="bi bi-calendar-check"></i> دریافت نوبت
+                </a>
+                <a class="btn btn-outline-secondary" href="{% url 'gallery' %}">
+                <i class="bi bi-images"></i> گالری نمونه‌کارها
+                </a>
+            </div>
+            </div>
+        </div>
+
+        {% if latest_posts %}
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+            <div class="fw-bold mb-3">جدیدترین مقالات</div>
+
+            <div class="d-flex flex-column gap-2">
+                {% for p in latest_posts %}
+                <a href="{% url 'blog_detail' p.slug %}" class="text-decoration-none">
+                    <div class="d-flex gap-2 align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-dark text-truncate">{{ p.title }}</div>
+                        {% if p.published_at %}
+                        <div class="small text-muted">{{ p.published_at|date:"Y/m/d" }}</div>
+                        {% endif %}
+                    </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+        </div>
+    </div>
+
+    </div>
+
+    {# SEO basic meta (optional - if your base.html uses block meta) #}
+    {% endblock %}
+</div>

@@ -1,0 +1,245 @@
+<div class="blog-page">
+    {% extends "base.html" %}
+    {% load static %}
+    {% block title %}وبلاگ{% endblock %}
+
+    {% block content %}
+    <div class="container my-4">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="h4 fw-bold mb-0">وبلاگ</h1>
+        <div class="text-muted small">مطالب آموزشی و مراقبتی کلینیک</div>
+    </div>
+
+    {# دسته‌بندی‌های برتر #}
+    {% if top_categories %}
+    <section class="blog-section mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h6 fw-bold mb-0">دسته‌بندی‌های برتر</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+        {% for c in top_categories %}
+            <a class="blog-chip" href="?cat={{ c.slug }}">{{ c.name }}</a>
+        {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {# پیشنهادها (Swiper) #}
+    {% if featured_posts %}
+    <section class="blog-section mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h6 fw-bold mb-0">پیشنهاد کلینیک</h2>
+        </div>
+
+        <div class="swiper blog-featured-swiper rounded-4 shadow-sm bg-white p-2">
+        <div class="swiper-wrapper">
+            {% for p in featured_posts %}
+            <div class="swiper-slide">
+                <a class="text-decoration-none text-dark" href="{% url 'blog_detail' p.slug %}">
+                <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
+                    {% if p.cover %}
+                    <img src="{{ p.cover.url }}" class="w-100 blog-card-img" alt="{{ p.title }}">
+                    {% else %}
+                    <img src="{% static 'img/placeholder-16x9.jpg' %}" class="w-100 blog-card-img" alt="{{ p.title }}">
+                    {% endif %}
+                    <div class="card-body">
+                    <div class="fw-bold mb-1 text-truncate">{{ p.title }}</div>
+                    {% if p.excerpt %}
+                        <div class="small text-muted text-truncate-2">{{ p.excerpt }}</div>
+                    {% endif %}
+                    </div>
+                </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="swiper-button-prev blog-featured-prev"></div>
+        <div class="swiper-button-next blog-featured-next"></div>
+        <div class="swiper-pagination blog-featured-pagination"></div>
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+
+        {# پربازدیدترین‌ها #}
+        {% if popular_posts %}
+        <section class="blog-section mb-4">
+            <h2 class="h6 fw-bold mb-2">پربازدیدترین‌ها</h2>
+
+            <div class="row g-3">
+            {% for p in popular_posts %}
+            <div class="col-12 col-md-6">
+                <a class="text-decoration-none text-dark" href="{% url 'blog_detail' p.slug %}">
+                <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
+                    <div class="row g-0">
+                    <div class="col-4">
+                        {% if p.cover %}
+                        <img src="{{ p.cover.url }}" class="w-100 h-100 object-fit-cover" style="min-height:110px" alt="{{ p.title }}">
+                        {% else %}
+                        <img src="{% static 'img/placeholder-16x9.jpg' %}" class="w-100 h-100 object-fit-cover" style="min-height:110px" alt="{{ p.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="col-8">
+                        <div class="card-body py-3">
+                        <div class="fw-bold mb-1 text-truncate">{{ p.title }}</div>
+                        {% if p.excerpt %}
+                            <div class="small text-muted text-truncate-2">{{ p.excerpt }}</div>
+                        {% endif %}
+                        <div class="small text-brand mt-2">ادامه مطلب</div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                </a>
+            </div>
+            {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {# لیست مقالات (صفحه‌بندی) #}
+        <section class="blog-section">
+            <h2 class="h6 fw-bold mb-2">آخرین مقالات</h2>
+
+            {% if page_obj and page_obj.object_list %}
+            <div class="row g-3">
+                {% for p in page_obj %}
+                <div class="col-12">
+                    <a class="text-decoration-none text-dark" href="{% url 'blog_detail' p.slug %}">
+                    <div class="card border-0 rounded-4 overflow-hidden shadow-sm">
+                        <div class="row g-0">
+                        <div class="col-md-4">
+                            {% if p.cover %}
+                            <img src="{{ p.cover.url }}" class="w-100 h-100 object-fit-cover" style="min-height:170px" alt="{{ p.title }}">
+                            {% else %}
+                            <img src="{% static 'img/placeholder-16x9.jpg' %}" class="w-100 h-100 object-fit-cover" style="min-height:170px" alt="{{ p.title }}">
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body p-3">
+                            <div class="d-flex gap-2 align-items-center mb-1 flex-wrap">
+                                {% if p.published_at %}
+                                <span class="small text-muted">{{ p.published_at|date:"Y/m/d" }}</span>
+                                {% endif %}
+                                {% if p.category %}
+                                <span class="badge bg-light text-secondary border">{{ p.category.name }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="fw-bold mb-2">{{ p.title }}</div>
+
+                            {% if p.excerpt %}
+                                <div class="text-muted small text-truncate-2">{{ p.excerpt }}</div>
+                            {% endif %}
+
+                            <div class="small text-brand mt-2">ادامه مطلب</div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
+            {# pagination #}
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-3">
+                <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">قبلی</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">بعدی</a>
+                    </li>
+                {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="alert alert-info rounded-4 mb-0">هنوز مقاله‌ای منتشر نشده است.</div>
+            {% endif %}
+        </section>
+
+        </div>
+
+        {# Sidebar #}
+        <div class="col-lg-4">
+
+        <div class="card border-0 rounded-4 shadow-sm mb-3">
+            <div class="card-body">
+            <div class="fw-bold mb-2">دسته‌بندی‌ها</div>
+            {% if categories %}
+                <div class="vstack gap-2">
+                {% for c in categories %}
+                    <a class="d-flex justify-content-between text-decoration-none" href="?cat={{ c.slug }}">
+                    <span class="text-dark">{{ c.name }}</span>
+                    <span class="text-muted small">{{ c.total }}</span>
+                    </a>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-muted small">دسته‌بندی‌ای ثبت نشده است.</div>
+            {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-body">
+            <div class="fw-bold mb-2">دریافت مشاوره</div>
+            <div class="text-muted small mb-3">برای رزرو نوبت یا مشاوره با ما در ارتباط باشید.</div>
+            <a href="{% url 'booking_page' %}" class="btn btn-brand w-100">دریافت نوبت</a>
+            </div>
+        </div>
+
+        </div>
+    </div>
+
+    </div>
+    {% endblock %}
+
+    {% block body_extra %}
+    {{ block.super }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Swiper === 'undefined') return;
+
+        const el = document.querySelector('.blog-featured-swiper');
+        if (!el) return;
+
+        new Swiper('.blog-featured-swiper', {
+            loop: true,
+            speed: 600,
+            spaceBetween: 14,
+            slidesPerView: 3,
+            breakpoints: {
+            0:   { slidesPerView: 1.1 },
+            576: { slidesPerView: 2 },
+            992: { slidesPerView: 3 },
+            },
+            navigation: {
+            nextEl: '.blog-featured-next',
+            prevEl: '.blog-featured-prev',
+            },
+            pagination: {
+            el: '.blog-featured-pagination',
+            clickable: true,
+            },
+            watchOverflow: true,
+        });
+        });
+    </script>
+    {% endblock %}
+</div>

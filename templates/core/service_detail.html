@@ -1,3 +1,4 @@
+{# templates/core/service_detail.html #}
 {% extends "base.html" %}
 {% load static %}
 {% load thumbnail %}
@@ -9,49 +10,58 @@
 <nav aria-label="breadcrumb" class="mb-3">
   <ol class="breadcrumb small">
     <li class="breadcrumb-item"><a href="{% url 'home' %}">صفحه اصلی</a></li>
-    <li class="breadcrumb-item">
-      {% if category and category.slug %}
-        <a href="{% url 'service_detail' category.slug %}">{{ category.name }}</a>
-      {% else %}
-        {{ category.name|default:"خدمات" }}
-      {% endif %}
+    <li class="breadcrumb-item active" aria-current="page">
+      {{ category.name|default:"خدمات" }}
     </li>
   </ol>
 </nav>
 
 <h1 class="h4 fw-bold mb-4">{{ category.name|default:"خدمات" }}</h1>
 
+{# ✅ توضیحات کامل سر‌دسته (اگر پر شده باشد) #}
+{% if category.description %}
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+      <div class="content-body text-body">
+        {{ category.description|md }}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
 {% if items %}
   <div class="row g-4">
     {% for item in items %}
-      {% with cid=item.slug|default:forloop.counter %}
+      {% with cid=item.slug|default:forloop.counter0 %}
+
       <div class="col-md-6">
         <div class="card border-0 shadow-sm rounded-4 h-100">
           <div class="card-body">
 
-            {# عنوان خدمت #}
             <h2 class="h6 fw-bold mb-3">{{ item.name }}</h2>
 
-            {# تصویر خدمت – قاب ۷۰۰×۵۰۰، بدون برش، عکس وسط قاب #}
+            {# تصویر خدمت – قاب ۷۰۰×۵۰۰، بدون برش #}
             <figure class="mb-3 service-photo-frame">
               {% if item.image %}
                 {% thumbnail item.image "700x500" as im %}
                   <img
                     src="{{ im.url }}"
                     alt="{{ item.name }}"
-                    loading="lazy" decoding="async"
+                    loading="lazy"
+                    decoding="async"
                     class="service-photo rounded-3">
                 {% endthumbnail %}
               {% else %}
                 <img
                   src="{% static 'img/placeholders/service-16x9.jpg' %}"
                   alt="{{ item.name|default:'خدمت' }}"
-                  loading="lazy" decoding="async"
+                  loading="lazy"
+                  decoding="async"
                   class="service-photo rounded-3">
               {% endif %}
             </figure>
 
-            {# خلاصه کوتاه (اختیاری) #}
+            {# خلاصه کوتاه #}
             {% if item.short %}
               <p class="text-secondary small mb-3">{{ item.short }}</p>
             {% else %}
@@ -60,7 +70,6 @@
               </p>
             {% endif %}
 
-            {# دکمه‌ها: توضیحات + نمونه‌کارها + صفحه کامل #}
             <div class="d-flex flex-wrap gap-2">
               <button
                 class="btn btn-outline-primary btn-sm"
@@ -72,24 +81,24 @@
                 توضیحات
               </button>
 
-              {% with sample_count=item.samples.all|length %}
+              {% with sample_count=item.samples.count %}
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   type="button"
                   data-bs-toggle="modal"
                   data-bs-target="#samples-{{ cid }}"
-                  {% if not sample_count %}disabled title="نمونه‌کاری ثبت نشده"{% endif %}>
+                  {% if sample_count == 0 %}disabled title="نمونه‌کاری ثبت نشده"{% endif %}>
                   نمونه‌کارها{% if sample_count %} ({{ sample_count }}){% endif %}
                 </button>
               {% endwith %}
 
-              <a href="{% url 'service_item_detail' item.slug %}"
+              {# ✅ لینک جدید: آیتم زیر دسته #}
+              <a href="{% url 'service_item_detail_in_category' category.slug item.slug %}"
                  class="btn btn-light btn-sm text-brand">
                 صفحه کامل
               </a>
             </div>
 
-            {# باکس توضیحات (باز/بسته) #}
             <div id="desc-{{ cid }}" class="collapse mt-3">
               <div class="content-body small text-secondary">
                 {{ item.desc|md }}
@@ -100,7 +109,7 @@
         </div>
       </div>
 
-      {# مودال گالری نمونه‌کارها — بدون کراپ #}
+      {# مودال گالری نمونه‌کارها #}
       <div class="modal fade" id="samples-{{ cid }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
           <div class="modal-content rounded-4 overflow-hidden">
@@ -108,19 +117,29 @@
               <h5 class="modal-title">نمونه‌کارهای {{ item.name }}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
             </div>
+
             <div class="modal-body">
               {% if item.samples.all %}
                 <div id="carousel-{{ cid }}" class="carousel slide" data-bs-ride="false">
                   <div class="carousel-inner">
                     {% for ph in item.samples.all %}
                       <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                        {% thumbnail ph.image "1600x1200" as big %}
-                          <img
-                            src="{{ big.url }}"
-                            alt="{{ ph.alt|default:item.name }}"
-                            loading="lazy" decoding="async"
-                            class="d-block w-100 rounded-3 object-fit-contain bg-dark-subtle gallery-photo">
-                        {% endthumbnail %}
+                        {% if ph.image %}
+                          {% thumbnail ph.image "1600x1200" as big %}
+                            <img
+                              src="{{ big.url }}"
+                              alt="{{ ph.alt|default:item.name }}"
+                              loading="lazy"
+                              decoding="async"
+                              class="d-block w-100 rounded-3 object-fit-contain bg-dark-subtle gallery-photo">
+                          {% endthumbnail %}
+                        {% else %}
+                          <div class="rounded-3 bg-dark-subtle d-flex align-items-center justify-content-center"
+                               style="height:320px;">
+                            <span class="text-secondary">نمونه تصویری ندارد</span>
+                          </div>
+                        {% endif %}
+
                         {% if ph.alt %}
                           <div class="carousel-caption d-none d-md-block">
                             <p class="small">{{ ph.alt }}</p>
@@ -129,6 +148,7 @@
                       </div>
                     {% endfor %}
                   </div>
+
                   <button class="carousel-control-prev" type="button" data-bs-target="#carousel-{{ cid }}" data-bs-slide="prev">
                     <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                     <span class="visually-hidden">قبلی</span>
@@ -139,12 +159,13 @@
                   </button>
                 </div>
               {% else %}
-                <div class="alert alert-info mb-0">هنوز تصویری برای این خدمت ثبت نشده است.</div>
+                <div class="alert alert-info mb-0">هنوز نمونه‌کاری برای این خدمت ثبت نشده است.</div>
               {% endif %}
             </div>
           </div>
         </div>
       </div>
+
       {% endwith %}
     {% endfor %}
   </div>

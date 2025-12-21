@@ -1,102 +1,412 @@
+{# templates/core/service_item_detail.html #}
 {% extends "base.html" %}
 {% load static %}
 {% load thumbnail %}
 {% load richtext %}
 
-{% block title %}{{ item.name }} — خدمات کلینیک{% endblock %}
+{% block title %}
+  {% if item.meta_title %}{{ item.meta_title }}{% else %}{{ item.name }}{% endif %}
+{% endblock %}
 
 {% block content %}
-<nav aria-label="breadcrumb" class="mb-3">
-  <ol class="breadcrumb small">
-    <li class="breadcrumb-item">
-      <a href="{% url 'home' %}">صفحه اصلی</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="{% url 'service_detail' item.category.slug %}">{{ item.category.name }}</a>
-    </li>
-    <li class="breadcrumb-item active" aria-current="page">
-      {{ item.name }}
-    </li>
-  </ol>
-</nav>
 
-<section class="mb-4">
-  <div class="row g-4 align-items-start">
-    <div class="col-lg-5">
-      <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
-        <div class="card-body">
-          <h1 class="h5 fw-bold mb-3">{{ item.name }}</h1>
+<div class="service-theme"
+  style="
+    --svc-primary: {{ service_theme.primary|default:'#0d6efd' }};
+    --svc-text: {{ service_theme.text|default:'#212529' }};
+    --svc-muted: {{ service_theme.muted|default:'#6c757d' }};
+    --svc-surface: {{ service_theme.surface|default:'#ffffff' }};
+    --svc-border: {{ service_theme.border|default:'#e9ecef' }};
 
-          <figure class="mb-3">
-            {% if item.image %}
-              {% thumbnail item.image "960x540" as im %}
+    --svc-cta-bg: {{ service_theme.cta_bg|default:'#f1f7ff' }};
+    --svc-cta-text: {{ service_theme.cta_text|default:'#0b2a4a' }};
+    --svc-cta-btn-bg: {{ service_theme.cta_btn_bg|default:'#0d6efd' }};
+    --svc-cta-btn-text: {{ service_theme.cta_btn_text|default:'#ffffff' }};
+
+    --svc-info-bg: {{ service_theme.info_bg|default:'#f8f9fa' }};
+    --svc-info-title: {{ service_theme.info_title|default:'#6c757d' }};
+    --svc-info-value: {{ service_theme.info_value|default:'#212529' }};
+  "
+>
+
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item">
+        <a href="{% url 'home' %}">صفحه اصلی</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'service_category_detail' item.category.slug %}">{{ item.category.name }}</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ item.name }}
+      </li>
+    </ol>
+  </nav>
+
+  <section class="mb-4">
+    <div class="row g-4 align-items-start">
+
+      <div class="col-lg-5 order-2 order-lg-1">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <h1 class="svc-title fw-bold mb-3">{{ item.name }}</h1>
+
+            {% if item.top_text %}
+              <div class="text-secondary small mb-3">
+                {{ item.top_text|linebreaks }}
+              </div>
+            {% elif item.intro %}
+              <div class="text-secondary small mb-3">
+                {{ item.intro|linebreaks }}
+              </div>
+            {% endif %}
+
+            {% if item.top_points %}
+              <ul class="small text-secondary mb-0">
+                {% for line in item.top_points.splitlines %}
+                  {% if line %}
+                    <li class="mb-1">{{ line }}</li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7 order-1 order-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="card-body p-3">
+
+            {% if item.video_mp4 %}
+              <video class="w-100 rounded-4" controls preload="metadata"
+                {% if item.video_poster %}poster="{{ item.video_poster.url }}"{% endif %}>
+                <source src="{{ item.video_mp4.url }}" type="video/mp4">
+              </video>
+
+            {% elif item.video_url %}
+              <div class="ratio ratio-16x9 rounded-4 overflow-hidden bg-light">
+                <iframe
+                  src="{{ item.video_url }}"
+                  title="{{ item.name }}"
+                  allowfullscreen
+                  loading="lazy"></iframe>
+              </div>
+
+            {% elif item.image %}
+              {% thumbnail item.image "1200x675" as im %}
                 <img
                   src="{{ im.url }}"
                   width="{{ im.width }}" height="{{ im.height }}"
                   alt="{{ item.name }}"
                   loading="lazy" decoding="async"
-                  class="w-100 rounded-3 object-fit-contain bg-light">
+                  class="w-100 rounded-4 object-fit-contain bg-light">
               {% endthumbnail %}
+
             {% else %}
               <img
                 src="{% static 'img/placeholders/service-16x9.jpg' %}"
                 alt="{{ item.name }}"
                 loading="lazy" decoding="async"
-                class="w-100 rounded-3 object-fit-contain bg-light">
+                class="w-100 rounded-4 object-fit-contain bg-light">
             {% endif %}
-          </figure>
 
-          {% if item.short %}
-            <p class="text-secondary small mb-0">{{ item.short }}</p>
-          {% endif %}
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="col-lg-7">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <h2 class="h6 fw-bold mb-3">توضیحات کامل خدمت</h2>
-          <div class="content-body small text-secondary">
+    </div>
+  </section>
+
+  {% if item.cta_text %}
+  <section class="mb-4">
+    <div class="card border-0 shadow-sm rounded-4 svc-cta">
+      <div class="card-body p-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">
+        <div class="fw-semibold">
+          {{ item.cta_text }}
+        </div>
+
+        {% if item.cta_button_url %}
+          <a class="btn rounded-pill px-4 svc-cta-btn" href="{{ item.cta_button_url }}">
+            {{ item.cta_button_text|default:"دریافت نوبت" }}
+          </a>
+        {% else %}
+          <a class="btn rounded-pill px-4 svc-cta-btn" href="{% url 'booking_page' %}">
+            {{ item.cta_button_text|default:"دریافت نوبت" }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="mb-4">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+
+        {% if item.desc %}
+          <div class="content-body text-body">
             {{ item.desc|md }}
           </div>
-        </div>
+        {% endif %}
+
+        {% if item.mid_image %}
+          <figure class="my-4 text-center">
+            <img src="{{ item.mid_image.url }}"
+                class="img-fluid rounded-4 svc-mid-image"
+                alt="{{ item.mid_image_caption|default:item.name }}"
+                loading="lazy" decoding="async">
+            {% if item.mid_image_caption %}
+              <figcaption class="text-muted small mt-2">{{ item.mid_image_caption }}</figcaption>
+            {% endif %}
+          </figure>
+        {% endif %}
+
+        {% if blocks %}
+          <div class="mt-4 pt-2">
+            {% for b in blocks %}
+              {% if b.type == "divider" %}
+                <hr class="my-4">
+
+              {% elif b.type == "text" %}
+                {% if b.title %}<h2 class="svc-block-title fw-bold mt-4">{{ b.title }}</h2>{% endif %}
+                <div class="service-content text-body">{{ b.text|md }}</div>
+
+              {% elif b.type == "image" %}
+                {% if b.title %}<h2 class="svc-block-title fw-bold mt-4">{{ b.title }}</h2>{% endif %}
+                {% if b.image %}
+                  <figure class="my-3 text-center">
+                    <img src="{{ b.image.url }}"
+                         class="img-fluid rounded-4 svc-mid-image"
+                         alt="{{ b.caption|default:item.name }}"
+                         loading="lazy" decoding="async">
+                    {% if b.caption %}<figcaption class="text-muted small mt-2">{{ b.caption }}</figcaption>{% endif %}
+                  </figure>
+                {% endif %}
+
+              {% elif b.type == "cta" %}
+                <div class="card border-0 shadow-sm rounded-4 my-3 svc-cta">
+                  <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                      {% if b.title %}<div class="fw-bold">{{ b.title }}</div>{% endif %}
+                      {% if b.cta_text %}<div class="text-muted small">{{ b.cta_text }}</div>{% endif %}
+                    </div>
+                    <a class="btn rounded-pill px-4 svc-cta-btn" href="{% url 'booking_page' %}">
+                      {{ b.cta_button_text|default:"دریافت نوبت" }}
+                    </a>
+                  </div>
+                </div>
+
+              {% elif b.type == "promo" %}
+                {% if b.title %}<h3 class="h6 fw-bold mt-4">{{ b.title }}</h3>{% endif %}
+                {% if b.cta_text %}<div class="text-muted small mb-2">{{ b.cta_text }}</div>{% endif %}
+
+                {% if b.related_services.all %}
+                  <div class="row g-3 my-2">
+                    {% for s in b.related_services.all %}
+                      <div class="col-12 col-md-6 col-lg-4">
+                        {# ✅ لینک جدید: آیتم زیر دسته #}
+                        <a class="card border-0 shadow-sm rounded-4 text-decoration-none h-100"
+                           href="{% url 'service_item_detail_in_category' s.category.slug s.slug %}">
+                          <div class="card-body">
+                            <div class="fw-bold">{{ s.name }}</div>
+                            <div class="text-muted small">{{ s.category.name }}</div>
+                            {% if s.intro %}
+                              <div class="text-muted small mt-2">{{ s.intro|truncatechars:140 }}</div>
+                            {% endif %}
+                          </div>
+                        </a>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="my-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h6 fw-bold mb-0">نمونه‌کارها</h2>
-    {% if samples %}
-      <span class="badge bg-light text-secondary border">
-        {{ samples|length }} تصویر
-      </span>
-    {% endif %}
-  </div>
-
-  {% if samples %}
+  {# ✅ Stats فقط ۴ تا #}
+  <section class="mb-4">
     <div class="row g-3">
-      {% for s in samples %}
-        <div class="col-6 col-md-4 col-lg-3">
-          <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
-            {% thumbnail s.image "480x480" crop="center" as im %}
-              <img
-                src="{{ im.url }}"
-                width="{{ im.width }}" height="{{ im.height }}"
-                alt="{{ s.alt|default:item.name }}"
-                loading="lazy" decoding="async"
-                class="w-100 h-100 object-fit-cover">
-            {% endthumbnail %}
+
+      {% if stats and stats|length %}
+        {% with stats4=stats|slice:":4" %}
+          {% for st in stats4 %}
+            <div class="col-6 col-lg-3">
+              <div class="card border-0 shadow-sm rounded-4 h-100 svc-info-card">
+                <div class="card-body py-3 px-3">
+                  <div class="d-flex align-items-center gap-2">
+                    {% if st.icon %}
+                      <i class="{{ st.icon }} svc-icon"></i>
+                    {% endif %}
+                    <div class="small text-muted">{{ st.label }}</div>
+                  </div>
+                  <div class="fw-bold mt-1">{{ st.value|default:"—" }}</div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% endwith %}
+
+      {% elif stats_fallback %}
+        {% with stats4=stats_fallback|slice:":4" %}
+          {% for st in stats4 %}
+            <div class="col-6 col-lg-3">
+              <div class="card border-0 shadow-sm rounded-4 h-100 svc-info-card">
+                <div class="card-body py-3 px-3">
+                  <div class="small text-muted">{{ st.label }}</div>
+                  <div class="fw-bold mt-1">{{ st.value|default:"—" }}</div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% endwith %}
+      {% endif %}
+
+    </div>
+  </section>
+
+  <section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="svc-section-title fw-bold mb-0">نمونه‌کارها</h2>
+      {% if samples %}
+        <span class="badge bg-light text-secondary border">{{ samples|length }}</span>
+      {% endif %}
+    </div>
+
+    {% if samples %}
+      <div class="row g-3">
+        {% for s in samples %}
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+
+              {% if s.image %}
+                <a href="{{ s.image.url }}" class="d-block" target="_blank" rel="noopener">
+                  {% thumbnail s.image "600x600" crop="center" as im %}
+                    <img
+                      src="{{ im.url }}"
+                      width="{{ im.width }}" height="{{ im.height }}"
+                      alt="{{ s.alt|default:item.name }}"
+                      loading="lazy" decoding="async"
+                      class="w-100 h-100 object-fit-cover">
+                  {% endthumbnail %}
+                </a>
+
+              {% elif s.video_mp4 %}
+                <div class="p-2">
+                  <video class="w-100 rounded-3" controls preload="metadata">
+                    <source src="{{ s.video_mp4.url }}" type="video/mp4">
+                  </video>
+                </div>
+
+              {% elif s.video_url %}
+                <div class="ratio ratio-1x1">
+                  <iframe src="{{ s.video_url }}" title="{{ s.title|default:item.name }}" allowfullscreen loading="lazy"></iframe>
+                </div>
+
+              {% else %}
+                <div class="p-3 text-muted small">نمونه‌کار بدون فایل</div>
+              {% endif %}
+
+              {% if s.title %}
+                <div class="p-2 small text-muted">{{ s.title }}</div>
+              {% endif %}
+
+            </div>
           </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-info rounded-3 shadow-sm mb-0">
+        هنوز نمونه‌کاری برای این خدمت ثبت نشده است.
+      </div>
+    {% endif %}
+  </section>
+
+  {% if reviews %}
+  <section class="mb-4">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body p-4">
+        <h2 class="h6 fw-bold mb-3">نظرات کاربران</h2>
+
+        <div class="row g-3">
+          {% for r in reviews %}
+            <div class="col-12 col-lg-6">
+              <div class="border rounded-4 p-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="fw-bold">{{ r.name|default:"کاربر" }}</div>
+                  <div class="small text-muted">{{ r.rating }}/5</div>
+                </div>
+                <div class="text-secondary">{{ r.text|linebreaks }}</div>
+              </div>
+            </div>
+          {% endfor %}
         </div>
-      {% endfor %}
+
+      </div>
     </div>
-  {% else %}
-    <div class="alert alert-info rounded-3 shadow-sm mb-0">
-      هنوز نمونه‌کاری برای این خدمت ثبت نشده است.
-    </div>
+  </section>
   {% endif %}
-</section>
+
+  {# ✅ FAQ فقط ۴ تا + JSON-LD مطابق همان ۴تا #}
+  {% if faqs and faqs|length %}
+    {% with faqs4=faqs|slice:":4" %}
+    <section class="mb-4">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h2 class="svc-section-title fw-bold mb-3">سوالات متداول</h2>
+
+          <div class="accordion" id="faqAccordion">
+            {% for f in faqs4 %}
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="faqHead{{ forloop.counter }}">
+                  <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+                          data-bs-toggle="collapse" data-bs-target="#faqBody{{ forloop.counter }}"
+                          aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                          aria-controls="faqBody{{ forloop.counter }}">
+                    {{ f.question }}
+                  </button>
+                </h2>
+                <div id="faqBody{{ forloop.counter }}"
+                     class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                     aria-labelledby="faqHead{{ forloop.counter }}" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body text-body">
+                    {{ f.answer|linebreaks }}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <script type="application/ld+json">
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {% for f in faqs4 %}
+              {
+                "@type": "Question",
+                "name": "{{ f.question|escapejs }}",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "{{ f.answer|linebreaksbr|escapejs }}"
+                }
+              }{% if not forloop.last %},{% endif %}
+              {% endfor %}
+            ]
+          }
+          </script>
+
+        </div>
+      </div>
+    </section>
+    {% endwith %}
+  {% endif %}
+
+</div>
+
 {% endblock %}

@@ -7,10 +7,9 @@
   <div class="display-6 mb-3">دستهٔ خدمات پیدا نشد</div>
   <p class="text-secondary mb-4">لطفاً یکی از دسته‌های زیر را انتخاب کنید:</p>
   <div class="d-flex justify-content-center gap-2 flex-wrap">
-    <a class="btn btn-primary" href="{% url 'service_detail' 'skin' %}">بیماری های پوست و مو</a>
-    <a class="btn btn-primary" href="{% url 'service_detail' 'beauty' %}">زیبایی</a>
-    <a class="btn btn-outline-primary" href="{% url 'service_detail' 'surgeries' %}">جراحی‌ها</a>
-    <a class="btn btn-outline-primary" href="{% url 'service_detail' 'co2' %}">لیزر فرکشنال CO₂</a>
+    <a class="btn btn-primary" href="{% url 'service_category_detail' 'medical' %}">خدمات درمانی</a>
+    <a class="btn btn-primary" href="{% url 'service_category_detail' 'beauty-surgeries' %}">جراحی‌های زیبایی</a>
+    <a class="btn btn-outline-primary" href="{% url 'service_category_detail' 'beauty-services' %}">خدمات زیبایی</a>
   </div>
   <div class="mt-4">
     یا به <a href="{% url 'home' %}">صفحهٔ اصلی</a> برگردید.

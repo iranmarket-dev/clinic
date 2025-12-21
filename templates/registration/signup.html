@@ -2,161 +2,111 @@
 {% load static %}
 {% block content %}
 
-<style>
-  :root{
-    --grad-1:#7c3aed; --grad-2:#2563eb; --soft-1:#f5f3ff; --soft-2:#eff6ff; --ring:#e4e4e7; --glass: rgba(255,255,255,.85);
-  }
-  .signup-wrap.auth-wrap{
-    background:
-      radial-gradient(900px 400px at 110% -10%, rgba(124,58,237,.18), transparent 60%),
-      radial-gradient(900px 400px at -10% 110%, rgba(37,99,235,.18), transparent 60%),
-      linear-gradient(180deg, #ffffff, #fafafa);
-    border:1px solid var(--ring);
-  }
-  .glass{ backdrop-filter: blur(8px); background: var(--glass); border: 1px solid rgba(228,228,231,.9); box-shadow: 0 10px 25px rgba(17,24,39,.06); }
-  .title-gradient{ background: linear-gradient(90deg, var(--grad-1), var(--grad-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .chip{ display:inline-flex; align-items:center; gap:.5rem; padding:.35rem .7rem; border-radius:.75rem; font-size:.85rem;
-    background:linear-gradient(90deg,var(--soft-1),var(--soft-2)); border:1px solid #e5e7eb; }
-  .divider{ height:1px; background:linear-gradient(90deg,transparent,#e5e7eb,transparent); margin:1rem 0 1.25rem; }
-  .hint{ font-size:.8rem; color:#6b7280; }
-  .btn-gradient{ background: linear-gradient(90deg, var(--grad-1), var(--grad-2)); color:#fff; border:0; }
-  .btn-gradient:hover{ opacity:.95; color:#fff; }
-  .form-control:focus, .form-select:focus{ box-shadow: 0 0 0 .25rem rgba(124,58,237,.15); border-color:#a78bfa; }
-
-  /* چپ‌چین کردن ورودی‌های خاص */
-#id_national_id,
-#id_email,
-#id_username {
-  direction: ltr;
-  text-align: left;
-}
-
-</style>
 <div class="container my-5">
-  <div class="row g-4 align-items-start row justify-content-center">
+  <div class="row g-4 align-items-start justify-content-center">
     <div class="col-lg-7">
-      <h1 class="h3 fw-bold mb-2 title-gradient text-center ">ساخت حساب کاربری</h1>
-               
-          
-            <p class="text-secondary mb-3 text-center">برای استفاده از خدمات آنلاین، لطفاً اطلاعات خود را تکمیل کنید. ورود فقط با <b>نام‌کاربری و رمز</b> انجام می‌شود.</p>
 
-            <div class="card glass rounded-4 auth-card border-0 shadow-lg overflow-hidden">
-              <div class="card-body p-3 p-sm-4 p-md-4">
-                <form method="post" novalidate>
-                  {% csrf_token %}
+      <h1 class="h3 fw-bold mb-2 title-gradient text-center">ساخت حساب کاربری</h1>
+      <p class="text-secondary mb-3 text-center">
+        برای استفاده از خدمات آنلاین، لطفاً اطلاعات خود را تکمیل کنید.
+        ورود فقط با <b>شماره موبایل و رمز</b> انجام می‌شود.
+      </p>
 
-                  <!-- خطاهای غیر میدانی فرم -->
-                  {% if form.non_field_errors %}
-                    <div class="alert alert-danger" role="alert">
-                      {{ form.non_field_errors }}
-                    </div>
-                  {% endif %}
+      <div class="card glass rounded-4 auth-card border-0 shadow-lg overflow-hidden">
+        <div class="card-body p-3 p-sm-4 p-md-4">
 
-                  <div class="fw-semibold mb-2">اطلاعات شخصی</div>
-                  <div class="row g-3">
+          <form method="post" novalidate>
+            {% csrf_token %}
 
-                    <div class="col-sm-6">
-                      <label class="form-label" for="id_first_name">نام</label>
-                      {{ form.first_name }} {{ form.first_name.errors }}
-                    </div>
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger" role="alert">
+                {{ form.non_field_errors }}
+              </div>
+            {% endif %}
 
-                    <div class="col-sm-6">
-                      <label class="form-label" for="id_last_name">نام خانوادگی</label>
-                      {{ form.last_name }} {{ form.last_name.errors }}
-                    </div>
+            <div class="fw-semibold mb-2">اطلاعات شخصی</div>
 
-                    <div class="col-sm-6">
-                      <label class="form-label" for="id_national_id">کد ملی</label>
-                      {{ form.national_id }}
-                      <div class="hint mt-1">۱۰ رقم، فقط عدد</div>
-                      {{ form.national_id.errors }}
-                      <small id="nid-help" class="text-danger d-block mt-1"></small>
-                    </div>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label" for="id_first_name">نام</label>
+                {{ form.first_name }} {{ form.first_name.errors }}
+              </div>
 
-                    <!-- سن به‌جای تاریخ تولد -->
-                    <div class="col-sm-6">
-                      <div class="form-group mb-3">
-                        <label class="form-label" for="age">سن (سال)</label>
-                        <input
-                          id="age"
-                          type="number"
-                          name="age"
-                          class="form-control"
-                          placeholder="مثلاً ۳۰"
-                          min="1"
-                          max="120"
-                          value="{{ form.age.value|default:'' }}"
-                          required
-                        >
-                        {% if form.age.errors %}
-                          <div class="invalid-feedback d-block">{{ form.age.errors }}</div>
-                        {% endif %}
-                      </div>
-                    </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="id_last_name">نام خانوادگی</label>
+                {{ form.last_name }} {{ form.last_name.errors }}
+              </div>
 
-                    <div class="col-sm-6">
-                      <label class="form-label" for="id_email">ایمیل</label>
-                      {{ form.email }} {{ form.email.errors }}
-                    </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="id_national_id">کد ملی</label>
+                {{ form.national_id }}
+                <div class="hint mt-1">۱۰ رقم، فقط عدد</div>
+                {{ form.national_id.errors }}
+                <small id="nid-help" class="text-danger d-block mt-1"></small>
+              </div>
 
-                    <div class="col-sm-6">
-                      <label class="form-label" for="id_phone">تلفن</label>
-                      {{ form.phone }} {{ form.phone.errors }}
-                    </div>
-                  </div>
-
-                  <div class="divider"></div>
-
-                  <div class="fw-semibold mb-2">اطلاعات ورود</div>
-                  <div class="row g-3">
-                    <div class="col-12">
-                      <label class="form-label" for="id_username">نام کاربری</label>
-                      {{ form.username }}
-                      {{ form.username.errors }}
-                      <small id="username-help" class="text-danger d-block mt-1"></small>
-                    </div>
-
-                    <div class="col-sm-6">
-                      <label class="form-label" for="id_password1">رمز عبور</label>
-                      {{ form.password1 }} {{ form.password1.errors }}
-                    </div>
-
-                    <div class="col-sm-6">
-                      <label class="form-label" for="id_password2">تکرار رمز</label>
-                      {{ form.password2 }} {{ form.password2.errors }}
-                    </div>
-                  </div>
-
-                  <div class="divider"></div>
-
-                  <button id="signup-submit" type="submit" class="btn btn-gradient w-100 py-2" disabled>ایجاد حساب</button>
-
-                  <div class="text-center small mt-3">
-                    حساب دارید؟ <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">وارد شوید</a>
-                  </div>
-                </form>
+              <div class="col-sm-6">
+                <label class="form-label" for="id_age">سن (سال)</label>
+                {{ form.age }} {{ form.age.errors }}
               </div>
             </div>
 
-            <div class="hint mt-2">* با ساخت حساب، شرایط استفاده و سیاست حریم خصوصی را می‌پذیرید.</div>
-          
+            <div class="divider"></div>
+
+            <div class="fw-semibold mb-2">اطلاعات ورود</div>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="id_username">نام کاربری (شماره موبایل)</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+                <small id="username-help" class="text-danger d-block mt-1"></small>
+              </div>
+
+              <div class="col-sm-6">
+                <label class="form-label" for="id_password1">رمز عبور</label>
+                {{ form.password1 }} {{ form.password1.errors }}
+                <div class="hint mt-1">
+                  رمز باید شامل <b>حروف</b>، <b>اعداد</b> و حداقل یک کاراکتر از <b>@#$%&</b> باشد.
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <label class="form-label" for="id_password2">تکرار رمز</label>
+                {{ form.password2 }} {{ form.password2.errors }}
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <button id="signup-submit" type="submit" class="btn btn-gradient w-100 py-2" disabled>
+              ایجاد حساب
+            </button>
+
+            <div class="text-center small mt-3">
+              حساب دارید؟ <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">وارد شوید</a>
+            </div>
+
+          </form>
         </div>
       </div>
+
+      <div class="hint mt-2">
+        * با ساخت حساب، شرایط استفاده و سیاست حریم خصوصی را می‌پذیرید.
+      </div>
+
     </div>
   </div>
 </div>
+
 {% endblock %}
 
 {% block body_extra %}
-  {# اسکریپت‌های تاریخ شمسی و تبدیل تاریخ به‌طور کامل حذف شدند #}
-
   <script>
   (function(){
-    // آدرس‌های API از urls.py (پرتابل)
     const USERNAME_URL = "{% url 'check_username' %}";
     const NID_URL = "{% url 'check_national_id' %}";
 
-    // عناصر
     const $username = document.getElementById('id_username');
     const $nid = document.getElementById('id_national_id');
     const $uHelp = document.getElementById('username-help');
@@ -164,16 +114,13 @@
     const $submit = document.getElementById('signup-submit');
     const form = $submit ? $submit.closest('form') : null;
 
-    // حالت اعتبار هر فیلد
     const state = { username: false, national_id: false };
 
-    // ابزار دیباونس
     const debounce = (fn, ms=500) => {
       let t;
       return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
     };
 
-    // فعال/غیرفعال کردن دکمه
     function syncButton(){
       if(!$submit) return;
       const enable = state.username && state.national_id;
@@ -181,19 +128,17 @@
       else $submit.setAttribute('disabled','disabled');
     }
 
-    // رندر پیام خطا
     function setError(elHelp, message){
       if(!elHelp) return;
       elHelp.textContent = message || '';
     }
 
-    // چک نام‌کاربری
     const checkUsername = debounce(async function(){
       if(!$username) return;
       const val = ($username.value || '').trim();
       if (!val){
         state.username = false;
-        setError($uHelp, 'نام کاربری را وارد کنید.');
+        setError($uHelp, 'شماره موبایل را وارد کنید.');
         return syncButton();
       }
       try{
@@ -203,12 +148,11 @@
         setError($uHelp, data.message);
       }catch(e){
         state.username = false;
-        setError($uHelp, 'خطا در بررسی نام کاربری.');
+        setError($uHelp, 'خطا در بررسی شماره موبایل.');
       }
       syncButton();
     });
 
-    // چک کدملی
     const checkNID = debounce(async function(){
       if(!$nid) return;
       const val = ($nid.value || '').trim();
@@ -229,7 +173,6 @@
       syncButton();
     });
 
-    // لیسنرها
     if ($username){
       $username.addEventListener('input', checkUsername);
       $username.addEventListener('blur', checkUsername);
@@ -239,7 +182,6 @@
       $nid.addEventListener('blur', checkNID);
     }
 
-    // جلوگیری از ارسال اگر نامعتبر است
     if (form){
       form.addEventListener('submit', function(e){
         if (!(state.username && state.national_id)) {
@@ -250,20 +192,16 @@
       });
     }
 
-    // فوکوس خودکار روی «نام» به‌جای «نام کاربری»
     document.addEventListener('DOMContentLoaded', function(){
-      const nameInput = document.getElementById('id_first_name') ||
-                        document.querySelector('input[name="first_name"], input[name="name"]');
+      const nameInput = document.getElementById('id_first_name');
       if (nameInput) nameInput.focus();
     });
 
-    // اگر مقادیر از قبل پر بوده (مثلاً برگشت از ارور سرور)، یک‌بار اعتبارسنجی اولیه انجام بده
     document.addEventListener('DOMContentLoaded', () => {
       checkUsername();
       checkNID();
     });
 
-    // اولین همگام‌سازی
     syncButton();
   })();
   </script>

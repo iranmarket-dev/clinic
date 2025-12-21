@@ -8,7 +8,7 @@
   <div class="row justify-content-center">
     <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
       <div class="card auth-card border-0 shadow-lg rounded-4 overflow-hidden">
-        <!-- Header -->
+
         <div class="auth-header p-4 p-md-5 text-white">
           <div class="d-flex align-items-center gap-3">
             <img src="{% static 'img/logo.svg' %}" alt="لوگو" height="40">
@@ -18,10 +18,9 @@
             </div>
           </div>
           <h1 class="h4 fw-bold mt-4 mb-0">ورود به حساب کاربری</h1>
-          <p class="mb-0 text-white-75 small">خوش آمدید — لطفاً مشخصات ورود خود را وارد کنید.</p>
+          <p class="mb-0 text-white-75 small">لطفاً شماره موبایل و رمز خود را وارد کنید.</p>
         </div>
 
-        <!-- Body -->
         <div class="p-4 p-md-5">
           {% if form.non_field_errors %}
             <div class="alert alert-danger rounded-3 small mb-4" role="alert">
@@ -32,18 +31,19 @@
           <form method="post" novalidate>
             {% csrf_token %}
 
-            <!-- username -->
             <div class="mb-3">
-              <label for="id_username" class="form-label">نام کاربری یا ایمیل</label>
+              <label for="id_username" class="form-label">شماره موبایل</label>
               <input
                 type="text"
                 name="username"
                 autofocus
                 required
+                inputmode="numeric"
+                dir="ltr"
                 class="form-control {% if form.username.errors %}is-invalid{% endif %}"
                 id="id_username"
                 value="{{ form.username.value|default_if_none:'' }}"
-                placeholder="yourname"
+                placeholder="09123456789"
               >
               {% if form.username.errors %}
                 <div class="invalid-feedback">
@@ -52,7 +52,6 @@
               {% endif %}
             </div>
 
-            <!-- password -->
             <div class="mb-3">
               <label for="id_password" class="form-label">رمز عبور</label>
               <div class="position-relative">
@@ -64,7 +63,9 @@
                   id="id_password"
                   placeholder="********"
                 >
-                <button type="button" class="btn btn-sm btn-outline-secondary position-absolute top-50 translate-middle-y end-0 me-2" onclick="const p=document.getElementById('id_password'); p.type = (p.type==='password'?'text':'password')">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary position-absolute top-50 translate-middle-y end-0 me-2"
+                        onclick="const p=document.getElementById('id_password'); p.type = (p.type==='password'?'text':'password')">
                   <i class="bi bi-eye"></i>
                 </button>
                 {% if form.password.errors %}
@@ -80,6 +81,8 @@
                 <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me">
                 <label class="form-check-label small" for="remember_me">من را به خاطر بسپار</label>
               </div>
+
+              {# اگر password_reset نداری این لینک را حذف کن #}
               <a class="small text-decoration-none" href="{% url 'password_reset' %}">فراموشی رمز؟</a>
             </div>
 
@@ -92,11 +95,11 @@
           </form>
         </div>
 
-        <!-- Footer note -->
         <div class="px-4 pb-4 text-center text-secondary small">
           با ورود شما <a class="text-decoration-none" href="#">شرایط استفاده</a> و
           <a class="text-decoration-none" href="#">حریم خصوصی</a> را می‌پذیرید.
         </div>
+
       </div>
     </div>
   </div>

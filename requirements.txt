@@ -1,1 +1,14 @@
 Django>=4.2,<5
+
+# Thumbnails (used in templates/admin via `{% thumbnail %}`)
+sorl-thumbnail>=12.10
+
+# Markdown + sanitization (used in `core/templatetags/richtext.py`)
+markdown>=3.6
+bleach>=6.1
+
+# Jalali dates (used in models)
+jdatetime>=5.0
+
+# Optional: helper for HTMX integration
+django-htmx>=1.18

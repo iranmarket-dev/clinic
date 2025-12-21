@@ -1,259 +1,395 @@
+
 {% extends 'base.html' %}
 {% load static %}
+{% load thumbnail %}
+{% load richtext %}
 {% block content %}
 
-<!-- HERO: معرفی برند + CTA -->
+<!-- HERO: اسلایدر از ادمین + باکس پایین عکس + CTA -->
+{% if hero_slides %}
 <section class="home-hero bg-white shadow-sm">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-7 order-2 order-lg-1 ps-3 ps-lg-5">
-      <h1 class="h3 fw-bold mb-2">دکتر حاتم رخ‌افروز</h1>
-      <h2 class="h5 text-secondary mb-4">متخصص پوست، مو، زیبایی و لیزر</h2>
-      <h3 class="h6 fw-semibold mb-3">ترکیبی از سلامت پایدار و زیبایی چشم‌نواز</h3>
-      <p class="text-secondary mb-4">
-        پوست، مو و زیبایی — تمرکز بر نتایج طبیعی و ماندگار با بهره‌گیری از روش‌های علمی و تجهیزات مدرن.
-      </p>
-      <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'booking_page' %}" target="_blank" class="btn btn-light text-brand">
-          <i class="bi bi-calendar-check"></i> دریافت نوبت
-        </a>
-        <a href="{% url 'service_detail' 'beauty' %}" class="btn btn-outline-primary">مشاهده خدمات</a>
-      </div>
+  <div id="homeHeroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+    <div class="carousel-inner">
+
+      {% for s in hero_slides %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+
+              <div class="hero-frame">
+                <div class="hero-media">
+
+                  {% if s.image %}
+                    {% thumbnail s.image "1100x600" crop="center" as im %}
+                      <img
+                        src="{{ im.url }}"
+                        alt="{{ s.title|default:'اسلاید' }}"
+                        class="hero-img"
+                        loading="lazy"
+                        decoding="async">
+                    {% endthumbnail %}
+                  {% else %}
+                    <img src="https://placehold.co/1100x600?text=Hero+Slide"
+                         alt="اسلاید"
+                         class="hero-img">
+                  {% endif %}
+
+                  {% if s.bottom_box_title or s.bottom_box_text %}
+                    <div class="hero-bottom-box">
+                      <div class="hero-bottom-grid">
+
+                        <div class="hero-bottom-left">
+                          <div class="hero-doc-name">دکتر حاتم رخ‌افروز</div>
+                          <div class="hero-doc-spec">متخصص پوست، مو، زیبایی و لیزر</div>
+                        </div>
+
+                        <div class="hero-bottom-right">
+                          <div class="hero-slogan">زیبایی طبیعی، نتیجه ماندگار.</div>
+                          <div class="hero-slogan">با خیال راحت، زیر نظر پزشک متخصص.</div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                  {% endif %}
+
+                </div>
+              </div>
+
+        </div>
+      {% endfor %}
+
     </div>
-    <div class="col-lg-5 order-1 order-lg-2">
-      <img src="{% static 'img/home/hero.jpg' %}"
-           onerror="this.src='https://placehold.co/640x480?text=Clinic+Hero'"
-           alt="کلینیک"
-           class="img-fluid rounded-4 border">
-    </div>
+
+    {# کنترل‌ها (اختیاری؛ اگر نمی‌خوای حذفش کن) #}
+    <button class="carousel-control-prev" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">قبلی</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">بعدی</span>
+    </button>
+
   </div>
 </section>
+{% endif %}
 
-<style>
-  :root{
-    --equip-card-image-height: 200px;
-  }
-  @media (max-width: 575.98px){
-    :root{
-      --equip-card-image-height: 160px;
-    }
-  }
-
-  .hero-slider .hero-slide { position:relative; height: 320px; }
-  @media (max-width: 575.98px){
-    .hero-slider .hero-slide { height: 260px; }
-  }
-  @media (min-width: 992px){
-    .hero-slider .hero-slide{ height: 430px; }
-  }
-  .hero-slider .hero-overlay{
-    position:absolute;
-    inset:0;
-    background:linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.15));
-  }
-  .carousel-caption{ bottom: 2rem; }
-
-  .text-truncate-2{
-    display:-webkit-box;
-    -webkit-line-clamp:2;
-    line-clamp: 2;
-    -webkit-box-orient:vertical;
-    overflow:hidden;
-  }
-  .carousel .card { transition: transform .25s ease; }
-  .carousel .card:hover { transform: translateY(-3px); }
-
-  /* --- استایل تیزر --- */
-  .teaser-section{
-    position: relative;
-    border-radius: 1rem;
-    overflow: hidden;
-    max-height: 480px;
-  }
-  .teaser-media{
-    width: 100%;
-    height: auto;
-    display: block;
-    object-fit: cover;
-  }
-  @media (min-width: 768px){
-    .teaser-media{
-      max-height: 480px;
-    }
-  }
-</style>
 
 {# --- TEASER از ادمین: پوستر + دکمه پلی + ویدیو --- #}
 {% if teaser %}
-<section class="my-4 teaser-section shadow-sm">
-  {# پوستر (کاور اولیه) #}
-  {% if teaser.poster %}
-    <img id="teaserPoster"
-         src="{{ teaser.poster.url }}"
-         alt="{{ teaser.title|default:'تیزر معرفی کلینیک' }}"
-         class="teaser-media">
-  {% else %}
-    <img id="teaserPoster"
-         src="https://placehold.co/1280x480?text=Clinic+Teaser"
-         alt="تیزر"
-         class="teaser-media">
-  {% endif %}
+<section class="my-4 mt-5">
+  <div class="ratio ratio-16x9 rounded-4 overflow-hidden position-relative shadow-sm">
 
-  {# اگر ویدئو داریم، دکمه پلی و خود ویدیو را نشان بده #}
-  {% if teaser.video_webm or teaser.video_mp4 %}
-    {# دکمه پلی روی پوستر #}
-    <button id="playTeaser"
-            type="button"
-            class="btn btn-play-glass position-absolute top-50 start-50 translate-middle shadow"
-            aria-label="پخش تیزر">
-      <i class="bi bi-play-fill fs-1"></i>
-    </button>
+    {# پوستر اولیه #}
+    {% if teaser.poster %}
+      <img id="teaserPoster"
+           src="{{ teaser.poster.url }}"
+           alt="{{ teaser.title|default:'تیزر معرفی کلینیک' }}"
+           class="w-100 h-100 object-fit-cover">
+    {% else %}
+      <img id="teaserPoster"
+           src="https://placehold.co/1280x720?text=Clinic+Teaser"
+           alt="تیزر"
+           class="w-100 h-100 object-fit-cover">
+    {% endif %}
 
-    {# ویدیو (اول مخفی) #}
-    <video id="teaserVideo"
-           class="d-none teaser-media"
-           preload="none"
-           playsinline
-           controls
-           aria-label="{{ teaser.title|default:'ویدیو تیزر کلینیک' }}">
-      {% if teaser.video_webm %}
-        <source src="{{ teaser.video_webm.url }}" type="video/webm">
-      {% endif %}
-      {% if teaser.video_mp4 %}
-        <source src="{{ teaser.video_mp4.url }}" type="video/mp4">
-      {% endif %}
-      مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
-    </video>
-  {% endif %}
+    {# دکمه پلی و خود ویدیو #}
+    {% if teaser.video_webm or teaser.video_mp4 %}
+      <button id="playTeaser"
+              type="button"
+              class="btn btn-play-glass position-absolute top-50 start-50 translate-middle shadow"
+              aria-label="پخش تیزر">
+        <i class="bi bi-play-fill fs-1"></i>
+      </button>
+
+      <video id="teaserVideo"
+             class="d-none w-100 h-100"
+             preload="none"
+             playsinline
+             controls
+             aria-label="{{ teaser.title|default:'ویدیو تیزر کلینیک' }}">
+        {% if teaser.video_webm %}
+          <source src="{{ teaser.video_webm.url }}" type="video/webm">
+        {% endif %}
+        {% if teaser.video_mp4 %}
+          <source src="{{ teaser.video_mp4.url }}" type="video/mp4">
+        {% endif %}
+        مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+      </video>
+    {% endif %}
+
+  </div>
 </section>
 {% endif %}
 
-{# ===================== اسلایدر «جدیدترین‌ها» (خدمات) ===================== #}
-{% if newest_service_groups %}
+
+{# ===================== اسلایدر «جدیدترین‌ها» با Swiper ===================== #}
+{% if newest_items %}
 <section class="my-5">
   <div class="d-flex align-items-center justify-content-between mb-2">
-    <h2 class="h6 fw-bold mb-0">جدیدترین‌ها</h2>
-    <span class="badge rounded-pill px-3 py-2" style="background: rgba(37,99,235,.1); color:#2563EB;">New</span>
+    <h2 class="h4 fw-bold mb-0 ">با خدمات کلینیک بیشتر آشنا شوید</h2>
+    <span class="badge rounded-pill px-3 py-2"
+          style="background: rgba(37,99,235,.1); color:#2563EB;">
+      New
+    </span>
   </div>
 
-  <div id="newestSlider" class="carousel slide rounded-4 overflow-hidden shadow-sm" data-bs-ride="carousel" data-bs-interval="6000" aria-label="اسلایدر جدیدترین‌ها">
-    <div class="carousel-indicators">
-      {% for group in newest_service_groups %}
-        <button type="button" data-bs-target="#newestSlider" data-bs-slide-to="{{ forloop.counter0 }}"
-                class="{% if forloop.first %}active{% endif %}"
-                {% if forloop.first %}aria-current="true"{% endif %}
-                aria-label="گروه {{ forloop.counter }}"></button>
-      {% endfor %}
-    </div>
+  <div class="swiper swiper-autoheight home-newest-swiper rounded-4 shadow-sm py-3 px-1 bg-white">
+    <div class="swiper-wrapper">
 
-    <div class="carousel-inner">
-      {% for group in newest_service_groups %}
-        <div class="carousel-item {% if forloop.first %}active{% endif %}">
-          <div class="row g-3">
-            {% for it in group %}
-              <div class="col-12 col-md-6 col-lg-4">
-                <a href="{% url 'service_item_detail' it.slug %}" class="text-decoration-none text-dark">
-                  <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
-                    {% if it.image %}
-                      <img src="{{ it.image.url }}" class="w-100"
-                           style="height:var(--equip-card-image-height,200px);object-fit:cover;"
-                           alt="{{ it.name }}" loading="lazy" decoding="async">
-                    {% else %}
-                      <img src="{% static 'img/placeholder-16x9.jpg' %}" class="w-100"
-                           style="height:var(--equip-card-image-height,200px);object-fit:cover;"
-                           alt="{{ it.name }}" loading="lazy" decoding="async">
-                    {% endif %}
-                    <div class="card-body text-center">
-                      <h6 class="fw-semibold mb-1 text-truncate">{{ it.name }}</h6>
-                      <p class="small text-secondary mb-2 text-truncate-2">
-                        {{ it.desc|striptags }}
-                      </p>
-                    </div>
-                  </div>
-                </a>
+      {% for it in newest_items %}
+        <div class="swiper-slide">
+          <a href="{% url 'service_item_detail' it.slug %}" class="text-decoration-none text-dark">
+            <div class="card border-0 rounded-4 overflow-hidden shadow-sm">
+              {% if it.image %}
+                <img src="{{ it.image.url }}" class="w-100"
+                     style="height:var(--equip-card-image-height,200px);object-fit:cover;"
+                     alt="{{ it.name }}" loading="lazy" decoding="async">
+              {% else %}
+                <img src="{% static 'img/placeholder-16x9.jpg' %}" class="w-100"
+                     style="height:var(--equip-card-image-height,200px);object-fit:cover;"
+                     alt="{{ it.name }}" loading="lazy" decoding="async">
+              {% endif %}
+              <div class="card-body text-center">
+                <h6 class="fw-semibold mb-1 text-truncate">{{ it.name }}</h6>
+                <p class="small text-secondary mb-2 text-truncate-2">
+                  {{ it.desc|striptags }}
+                </p>
               </div>
-            {% endfor %}
-          </div>
+            </div>
+          </a>
         </div>
       {% endfor %}
+
     </div>
 
-    <button class="carousel-control-prev" type="button" data-bs-target="#newestSlider" data-bs-slide="prev" aria-label="قبلی">
-      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#newestSlider" data-bs-slide="next" aria-label="بعدی">
-      <span class="carousel-control-next-icon" aria-hidden="true"></span>
-    </button>
+    
+    <div class="swiper-pagination home-newest-pagination"></div>
   </div>
 </section>
 {% endif %}
 
-{# ===================== اسلایدر داینامیک تجهیزات ===================== #}
-{% if equipment_groups %}
+
+{# ===================== سکشن نظرات صفحه اصلی (Background + Swiper) ===================== #}
+{# ===================== سکشن نظرات صفحه اصلی (Background + Swiper) ===================== #}
+{% if home_testimonial_section and home_testimonials %}
 <section class="my-5">
-  <div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="h6 fw-bold mb-0">تجهیزات کلینیک</h2>
-    <div class="d-flex gap-2">
-      <button class="btn btn-light btn-sm rounded-circle shadow-sm" type="button"
-              data-bs-target="#equipSlider" data-bs-slide="prev" aria-label="قبلی">
-        <i class="bi bi-chevron-right"></i>
-      </button>
-      <button class="btn btn-light btn-sm rounded-circle shadow-sm" type="button"
-              data-bs-target="#equipSlider" data-bs-slide="next" aria-label="بعدی">
-        <i class="bi bi-chevron-left"></i>
-      </button>
-    </div>
+  <div class="text-center mb-4">
+    <h2 class="h4 fw-bold mb-2">{{ home_testimonial_section.title }}</h2>
+    {% if home_testimonial_section.subtitle %}
+      <p class="text-secondary mb-0">{{ home_testimonial_section.subtitle }}</p>
+    {% endif %}
   </div>
 
-  <div id="equipSlider" class="carousel slide rounded-4 overflow-hidden shadow-sm"
-       data-bs-ride="carousel" data-bs-interval="6000" aria-label="اسلایدر تجهیزات">
+  <div class="home-testimonials-hero home-testimonials-full shadow-sm">
+    {% if home_testimonial_section.background %}
+      <div class="home-testimonials-bg"
+           style="background-image:url('{{ home_testimonial_section.background.url }}');"></div>
+    {% else %}
+      <div class="home-testimonials-bg"
+          style="background-image: url({% static 'img/placeholder-16x9.jpg' %});"></div>
+    {% endif %}
 
-    <div class="carousel-indicators">
-      {% for group in equipment_groups %}
-        <button type="button" data-bs-target="#equipSlider" data-bs-slide-to="{{ forloop.counter0 }}"
-                class="{% if forloop.first %}active{% endif %}"
-                {% if forloop.first %}aria-current="true"{% endif %}
-                aria-label="گروه {{ forloop.counter }}"></button>
-      {% endfor %}
-    </div>
 
-    <div class="carousel-inner">
-      {% for group in equipment_groups %}
-        <div class="carousel-item {% if forloop.first %}active{% endif %}">
-          <div class="row g-3">
-            {% for it in group %}
-              <div class="col-12 col-md-6 col-lg-4">
-                <a href="{% url 'equipment_detail' it.slug %}" class="text-decoration-none text-dark">
-                  <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
-                    {% if it.image %}
-                      <img src="{{ it.image.url }}" class="w-100"
-                           style="height:var(--equip-card-image-height,200px);object-fit:cover;"
-                           alt="{{ it.name }}" loading="lazy" decoding="async">
-                    {% else %}
-                      <img src="{% static 'img/placeholder-16x9.jpg' %}" class="w-100"
-                           style="height:var(--equip-card-image-height,200px);object-fit:cover;"
-                           alt="{{ it.name }}" loading="lazy" decoding="async">
-                    {% endif %}
-                    <div class="card-body text-center">
-                      <h6 class="fw-semibold mb-1 text-truncate">{{ it.name }}</h6>
-                      <p class="small text-secondary mb-2 text-truncate-2">
-                        {{ it.desc|striptags }}
-                      </p>
+    <div class="container h-100 position-relative home-testimonials-content">
+      <div class="row h-100 align-items-center">
+        <div class="col-12 col-lg-6 ms-lg-auto">
+          <div class="home-testimonials-panel">
+            <div class="swiper home-testimonials-swiper">
+              <div class="swiper-wrapper">
+
+                {% for t in home_testimonials %}
+                  <div class="swiper-slide">
+                    <div class="testimonial-card card border-0 rounded-4 shadow-sm overflow-hidden">
+
+                      <div class="testimonial-media">
+                        {% if t.video_mp4 %}
+                          <video controls preload="metadata"
+                                 class="testimonial-media-el"
+                                 {% if t.poster %}poster="{{ t.poster.url }}"{% endif %}>
+                            <source src="{{ t.video_mp4.url }}" type="video/mp4">
+                          </video>
+
+                        {% elif t.video_url %}
+                          <iframe class="testimonial-media-el"
+                                  src="{{ t.video_url }}"
+                                  allowfullscreen
+                                  loading="lazy"></iframe>
+
+                        {% elif t.image %}
+                          <img class="testimonial-media-el"
+                               src="{{ t.image.url }}"
+                               alt="{{ t.title|default:t.display_name }}"
+                               loading="lazy"
+                               decoding="async">
+
+                        {% else %}
+                          <img class="testimonial-media-el"
+                               src="{% static 'img/placeholder-16x9.jpg' %}"
+                               alt="testimonial"
+                               loading="lazy"
+                               decoding="async">
+                        {% endif %}
+                      </div>
+
+                      <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                          <div class="fw-bold">{{ t.display_name|default:"مراجع" }}</div>
+
+                          <div class="text-warning small">
+                            {% for i in "12345"|make_list %}
+                              {% if forloop.counter <= t.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                          </div>
+                        </div>
+
+                        {% if t.title %}
+                          <div class="fw-semibold mb-2">{{ t.title }}</div>
+                        {% endif %}
+
+                        {% if t.text %}
+                          <div class="text-secondary small mb-2">
+                            {{ t.text|truncatechars:220 }}
+                          </div>
+                        {% endif %}
+
+                        {% if t.service %}
+                          <a class="small text-decoration-none" href="{{ t.service.get_absolute_url }}">
+                            مشاهده خدمت مرتبط
+                          </a>
+                        {% endif %}
+                      </div>
+
                     </div>
                   </div>
-                </a>
+                {% endfor %}
+
               </div>
-            {% endfor %}
+
+              <div class="d-flex align-items-center justify-content-between mt-3">
+                <div class="swiper-pagination home-testimonials-pagination text-center flex-grow-1"></div>
+                <div class="d-flex gap-2 ms-2">
+                 
+                </div>
+              </div>
+
+            </div>
           </div>
         </div>
-      {% endfor %}
+      </div>
     </div>
 
-    <button class="carousel-control-prev" type="button" data-bs-target="#equipSlider" data-bs-slide="prev" aria-label="قبلی">
-      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#equipSlider" data-bs-slide="next" aria-label="بعدی">
-      <span class="carousel-control-next-icon" aria-hidden="true"></span>
-    </button>
+  </div>
+</section>
+
+
+
+{% elif home_reviews %}
+<section class="my-5">
+  <div class="text-center mb-4">
+    <h2 class="h3 fw-bold mb-2">چرا از خدمات کلینیک اسفند استفاده کنم؟</h2>
+    <p class="text-secondary mb-0">از زبان مراجعین بخوانید.</p>
+  </div>
+
+  <div class="row g-3">
+    {% for r in home_reviews %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="fw-bold">{{ r.name|default:"مراجع" }}</div>
+              <div class="text-warning small">★★★★★</div>
+            </div>
+            <div class="text-secondary">
+              {{ r.text|truncatechars:220 }}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+
+{# ===================== اسلایدر تجهیزات با Swiper ===================== #}
+{% if equipment_items %}
+<section class="my-5">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h4 fw-bold mb-0">تجهیزات کلینیک</h2>
+    <a href="{% url 'equipment' %}" class="btn btn-link btn-sm text-brand">
+      مشاهده همه
+    </a>
+  </div>
+
+  <div class="swiper swiper-autoheight home-equip-swiper rounded-4 shadow-sm py-3 px-1 bg-white">
+    <div class="swiper-wrapper">
+
+      {% for it in equipment_items %}
+        <div class="swiper-slide">
+          <a href="{% url 'equipment_detail' it.slug %}" class="text-decoration-none text-dark">
+            <div class="card border-0 rounded-4 overflow-hidden shadow-sm">
+              {% if it.image %}
+                <img src="{{ it.image.url }}" class="w-100"
+                     style="height:var(--equip-card-image-height,200px);object-fit:cover;"
+                     alt="{{ it.name }}" loading="lazy" decoding="async">
+              {% else %}
+                <img src="{% static 'img/placeholder-16x9.jpg' %}" class="w-100"
+                     style="height:var(--equip-card-image-height,200px);object-fit:cover;"
+                     alt="{{ it.name }}" loading="lazy" decoding="async">
+              {% endif %}
+              <div class="card-body text-center">
+                <h6 class="fw-semibold mb-1 text-truncate">{{ it.name }}</h6>
+                <p class="small text-secondary mb-2 text-truncate-2">
+                  {{ it.desc|striptags }}
+                </p>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+
+    </div>
+
+    
+    <div class="swiper-pagination home-equip-pagination"></div>
+  </div>
+</section>
+{% endif %}
+
+{% if latest_posts %}
+<section class="my-5">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h4 fw-bold mb-0">جدیدترین مقالات</h2>
+    <a href="{% url 'blog_list' %}" class="btn btn-link btn-sm text-brand">مشاهده همه</a>
+  </div>
+
+  <div class="row g-3">
+    {% for post in latest_posts %}
+      <div class="col-12 col-md-4">
+        <a href="{% url 'blog_detail' post.slug %}" class="text-decoration-none text-dark">
+          <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
+
+            {% if post.cover %}
+              <img src="{{ post.cover.url }}" alt="{{ post.title }}"
+                   class="w-100" style="height:200px;object-fit:cover;"
+                   loading="lazy" decoding="async">
+            {% else %}
+              <img src="{% static 'img/placeholder-16x9.jpg' %}" alt="{{ post.title }}"
+                   class="w-100" style="height:200px;object-fit:cover;"
+                   loading="lazy" decoding="async">
+            {% endif %}
+
+            <div class="card-body">
+              <h3 class="h6 fw-bold mb-2">{{ post.title }}</h3>
+              {% if post.excerpt %}
+                <p class="text-secondary mb-0">{{ post.excerpt|truncatechars:120 }}</p>
+              {% endif %}
+            </div>
+
+          </div>
+        </a>
+      </div>
+    {% endfor %}
   </div>
 </section>
 {% endif %}
@@ -261,32 +397,152 @@
 {% endblock %}
 
 {% block body_extra %}
-<script>
-(function () {
-  console.log("Teaser script loaded");
+  {{ block.super }}
 
-  const poster  = document.getElementById("teaserPoster");
-  const playBtn = document.getElementById("playTeaser");
-  const video   = document.getElementById("teaserVideo");
+  <script>
+  (function () {
+    const poster  = document.getElementById("teaserPoster");
+    const playBtn = document.getElementById("playTeaser");
+    const video   = document.getElementById("teaserVideo");
 
-  console.log("Teaser elements:", { poster, playBtn, video });
-
-  if (!poster || !playBtn || !video) {
-    return;
-  }
-
-  playBtn.addEventListener("click", function () {
-    playBtn.classList.add("d-none");
-    poster.classList.add("d-none");
-    video.classList.remove("d-none");
-
-    const p = video.play();
-    if (p && p.catch) {
-      p.catch(function (e) {
-        console.log("Video play error:", e);
-      });
+    if (!poster || !playBtn || !video) {
+      return;
     }
-  });
-})();
-</script>
+
+    playBtn.addEventListener("click", function () {
+      playBtn.classList.add("d-none");
+      poster.classList.add("d-none");
+      video.classList.remove("d-none");
+
+      const p = video.play();
+      if (p && p.catch) {
+        p.catch(function (e) {
+          console.log("Video play error:", e);
+        });
+      }
+    });
+  })();
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof Swiper === 'undefined') {
+        console.warn('Swiper not found');
+        return;
+      }
+
+      // ========== اسلایدر جدیدترین‌ها ==========
+      const newestEl = document.querySelector('.home-newest-swiper');
+      if (newestEl) {
+        new Swiper('.home-newest-swiper', {
+          loop: true,
+          speed: 600,
+          spaceBetween: 16,
+          slidesPerView: 3,
+          slidesPerGroup: 1,
+          breakpoints: {
+            0: { slidesPerView: 1, slidesPerGroup: 1 },
+            768: { slidesPerView: 2, slidesPerGroup: 1 },
+            992: { slidesPerView: 3, slidesPerGroup: 1 }
+          },
+          navigation: {
+            nextEl: '.home-newest-next',
+            prevEl: '.home-newest-prev',
+          },
+          pagination: {
+            el: '.home-newest-pagination',
+            clickable: true,
+          },
+
+          autoHeight: true,
+          observer: true,
+          observeParents: true,
+
+          on: {
+            init(swiper) {
+              // بعد از رندر اولیه
+              requestAnimationFrame(() => swiper.updateAutoHeight(0));
+            },
+            imagesReady(swiper) {
+              // بعد از لود تصاویر
+              swiper.updateAutoHeight(0);
+            },
+            resize(swiper) {
+              swiper.updateAutoHeight(0);
+            }
+          },
+
+          watchOverflow: true
+        });
+      }
+
+      // ========== اسلایدر نظرات (Testimonials) ==========
+      const testiEl = document.querySelector('.home-testimonials-swiper');
+      if (testiEl) {
+        new Swiper('.home-testimonials-swiper', {
+          loop: true,
+          speed: 600,
+          spaceBetween: 16,
+          slidesPerView: 2,
+          slidesPerGroup: 1,
+          breakpoints: {
+            0: { slidesPerView: 1, slidesPerGroup: 1 },
+            768: { slidesPerView: 2, slidesPerGroup: 1 },
+            1200: { slidesPerView: 2, slidesPerGroup: 1 },
+          },
+          navigation: {
+            nextEl: '.home-testimonials-next',
+            prevEl: '.home-testimonials-prev',
+          },
+          pagination: {
+            el: '.home-testimonials-pagination',
+            clickable: true,
+          },
+          watchOverflow: true
+        });
+      }
+
+      // ========== اسلایدر تجهیزات ==========
+      const equipEl = document.querySelector('.home-equip-swiper');
+      if (equipEl) {
+        new Swiper('.home-equip-swiper', {
+          loop: true,
+          speed: 600,
+          spaceBetween: 16,
+          slidesPerView: 3,
+          slidesPerGroup: 1,
+          breakpoints: {
+            0: { slidesPerView: 1, slidesPerGroup: 1 },
+            768: { slidesPerView: 2, slidesPerGroup: 1 },
+            992: { slidesPerView: 3, slidesPerGroup: 1 }
+          },
+          navigation: {
+            nextEl: '.home-equip-next',
+            prevEl: '.home-equip-prev',
+          },
+          pagination: {
+            el: '.home-equip-pagination',
+            clickable: true,
+          },
+
+          autoHeight: true,
+          observer: true,
+          observeParents: true,
+
+          on: {
+            init(swiper) {
+              requestAnimationFrame(() => swiper.updateAutoHeight(0));
+            },
+            imagesReady(swiper) {
+              swiper.updateAutoHeight(0);
+            },
+            resize(swiper) {
+              swiper.updateAutoHeight(0);
+            }
+          },
+          watchOverflow: true
+        });
+      }
+    });
+  </script>
 {% endblock %}

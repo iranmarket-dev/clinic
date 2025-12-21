@@ -1,0 +1,108 @@
+<nav class="list-group list-group-flush">
+
+  <a href="{% url 'service_category_detail' 'medical' %}" class="list-group-item list-group-item-action">
+    خدمات درمانی
+  </a>
+
+  <a href="{% url 'service_category_detail' 'beauty-surgeries' %}" class="list-group-item list-group-item-action">
+    جراحی‌های زیبایی
+  </a>
+
+  <!-- ✅ خدمات زیبایی: بدون صفحه، فقط آکاردئون -->
+  <div class="list-group-item p-0">
+    <div class="accordion" id="mobileBeautyAccordion">
+
+      <div class="accordion-item border-0">
+        <h2 class="accordion-header" id="headingBeauty">
+          <button class="accordion-button collapsed bg-white px-3"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#collapseBeauty"
+                  aria-expanded="false"
+                  aria-controls="collapseBeauty">
+            خدمات زیبایی
+          </button>
+        </h2>
+
+        <div id="collapseBeauty"
+             class="accordion-collapse collapse"
+             aria-labelledby="headingBeauty"
+             data-bs-parent="#mobileBeautyAccordion">
+          <div class="accordion-body px-3 py-2">
+
+            <div class="fw-bold mt-2 mb-1">
+              <a class="text-decoration-none" href="{% url 'service_category_detail' 'filler-injection' %}">
+                تزریق ژل
+              </a>
+            </div>
+            <div class="d-flex flex-column gap-1 mb-2">
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'filler-injection' %}">تزریق ژل (صفحه کلی)</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'filler-face-contouring' %}">کانتورینگ صورت (ژل)</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'filler-smile-lines' %}">رفع خط لبخند</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'filler-marionette-lines' %}">رفع خط اندوه</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'filler-under-eye' %}">تیرگی/گودی زیر چشم</a>
+            </div>
+
+            <div class="fw-bold mt-2 mb-1">
+              <a class="text-decoration-none" href="{% url 'service_category_detail' 'fat-injection' %}">
+                تزریق چربی
+              </a>
+            </div>
+            <div class="d-flex flex-column gap-1 mb-2">
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'fat-injection' %}">تزریق چربی (صفحه کلی)</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'fat-face-contouring' %}">کانتورینگ صورت (چربی)</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'fat-hand-rejuvenation' %}">جوانسازی دست‌ها (چربی)</a>
+            </div>
+
+            <div class="fw-bold mt-2 mb-1">
+              <a class="text-decoration-none" href="{% url 'service_category_detail' 'botox' %}">
+                تزریق بوتاکس
+              </a>
+            </div>
+            <div class="d-flex flex-column gap-1 mb-2">
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox' %}">بوتاکس (صفحه کلی)</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox-forehead' %}">بوتاکس پیشانی</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox-crow-feet' %}">بوتاکس دور چشم</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox-frown-lines' %}">بوتاکس خط اخم</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox-underarm' %}">بوتاکس زیر بغل</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox-palms' %}">بوتاکس کف دست</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox-marionette-area' %}">بوتاکس خط اندوه</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'botox-gummy-smile' %}">بوتاکس لثه (Gummy smile)</a>
+            </div>
+
+            <div class="fw-bold mt-2 mb-1">
+              <a class="text-decoration-none" href="{% url 'service_category_detail' 'rejuvenation' %}">
+                جوانسازی
+              </a>
+            </div>
+            <div class="d-flex flex-column gap-1">
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'rejuvenation' %}">جوانسازی (صفحه کلی)</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'mesotherapy' %}">مزوتراپی</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'prp' %}">پی‌آر‌پی</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'mesogel' %}">مزوژل</a>
+              <a class="text-decoration-none" href="{% url 'service_item_detail' 'laser-rejuvenation' %}">جوانسازی با لیزر</a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <a href="{% url 'equipment' %}" class="list-group-item list-group-item-action">
+    تجهیزات کلینیک
+  </a>
+
+  <a href="{% url 'gallery' %}" class="list-group-item list-group-item-action">
+    گالری
+  </a>
+
+  <a href="{% url 'blog_list' %}" class="list-group-item list-group-item-action">
+    وبلاگ
+  </a>
+
+  <a href="{% url 'booking_page' %}" class="list-group-item list-group-item-action">
+    دریافت نوبت
+  </a>
+</nav>

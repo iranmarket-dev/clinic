@@ -1,0 +1,41 @@
+.service-theme {
+  color: var(--svc-text);
+}
+
+.service-theme .content-body {
+  color: var(--svc-text);
+}
+.service-theme .content-body h2,
+.service-theme .content-body h3 {
+  color: var(--svc-primary);
+}
+
+.svc-cta {
+  background: var(--svc-cta-bg) !important;
+  color: var(--svc-cta-text) !important;
+  border: 1px solid var(--svc-border) !important;
+}
+.svc-cta .btn {
+  background: var(--svc-cta-btn-bg) !important;
+  border-color: var(--svc-cta-btn-bg) !important;
+  color: var(--svc-cta-btn-text) !important;
+}
+
+.svc-info-card {
+  background: var(--svc-info-bg) !important;
+  border: 1px solid var(--svc-border) !important;
+}
+.svc-info-card .small.text-muted {
+  color: var(--svc-info-title) !important;
+}
+.svc-info-card .fw-bold {
+  color: var(--svc-info-value) !important;
+}
+/* عکس وسط متن: کوچکتر و وسط */
+.service-theme .svc-mid-image{
+  max-width: 520px;   /* اندازه دلخواه */
+  width: 100%;
+  height: auto;
+  display: inline-block;
+  object-fit: cover;
+}

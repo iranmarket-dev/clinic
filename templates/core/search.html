@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}جست‌وجو{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h1 class="h5 m-0">جست‌وجو</h1>
+    <form class="d-flex gap-2" method="get" action="{% url 'search' %}">
+      <input class="form-control" name="q" value="{{ q }}" placeholder="دنبال چه خدمتی هستید؟">
+      <button class="btn btn-primary" type="submit">بگرد</button>
+    </form>
+  </div>
+
+  {% if not q %}
+    <div class="alert alert-info rounded-3">برای جست‌وجو، یک عبارت وارد کنید.</div>
+  {% else %}
+    <p class="text-muted small mb-4">نتایج برای: <span class="fw-bold">{{ q }}</span></p>
+
+    {% if categories %}
+      <h2 class="h6 fw-bold mb-2">دسته‌های خدمات</h2>
+      <div class="row g-2 mb-4">
+        {% for c in categories %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <a class="card border-0 shadow-sm rounded-4 text-decoration-none" href="{% url 'service_category_detail' c.slug %}">
+              <div class="card-body">
+                <div class="fw-bold">{{ c.name }}</div>
+                {% if c.description %}<div class="text-muted small mt-2">{{ c.description|truncatechars:120 }}</div>{% endif %}
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if service_items %}
+      <h2 class="h6 fw-bold mb-2">خدمات</h2>
+      <div class="row g-2 mb-4">
+        {% for s in service_items %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <a class="card border-0 shadow-sm rounded-4 text-decoration-none" href="{% url 'service_item_detail' s.slug %}">
+              <div class="card-body">
+                <div class="fw-bold">{{ s.name }}</div>
+                <div class="text-muted small">{{ s.category.name }}</div>
+                {% if s.intro %}<div class="text-muted small mt-2">{{ s.intro|truncatechars:140 }}</div>{% endif %}
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if equipment_items %}
+      <h2 class="h6 fw-bold mb-2">تجهیزات</h2>
+      <div class="row g-2 mb-4">
+        {% for e in equipment_items %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <a class="card border-0 shadow-sm rounded-4 text-decoration-none" href="{% url 'equipment_detail' e.slug %}">
+              <div class="card-body">
+                <div class="fw-bold">{{ e.name }}</div>
+                {% if e.desc %}<div class="text-muted small mt-2">{{ e.desc|truncatechars:140 }}</div>{% endif %}
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if teasers %}
+      <h2 class="h6 fw-bold mb-2">تیزرها</h2>
+      <div class="row g-2 mb-4">
+        {% for t in teasers %}
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4">
+              <div class="card-body">
+                <div class="fw-bold">{{ t.title|default:"تیزر" }}</div>
+                {% if t.subtitle %}<div class="text-muted small mt-2">{{ t.subtitle|truncatechars:140 }}</div>{% endif %}
+                {% if t.cta_url %}<a class="btn btn-sm btn-outline-primary mt-2" href="{{ t.cta_url }}">{{ t.cta_text|default:"مشاهده" }}</a>{% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if not categories and not service_items and not equipment_items and not teasers %}
+      <div class="alert alert-warning rounded-3">موردی پیدا نشد.</div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

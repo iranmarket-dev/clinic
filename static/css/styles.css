@@ -27,6 +27,9 @@
   --soft-2:       #E0ECF4;                      /* Chip bg 2 (light glacier) */
   --ring:         var(--platinum);              /* Subtle borders */
   --glass:        rgba(255,255,255,.85);        /* Glass cards */
+
+  /* Equip card image height (used in home sliders) */
+  --equip-card-image-height: 200px;
 }
 
 /* Typography */
@@ -64,23 +67,82 @@ body {
 .navbar {
   background: var(--brand) !important;
   color: #fff;
+  position: relative; /* مرجع برای چیزهای absolute داخل هدر */
 }
+
 .navbar .nav-link {
   color: rgba(255,255,255,.9) !important;
   transition: color .2s ease;
 }
+
 .navbar .nav-link:hover,
 .navbar .nav-link.active {
   color: #fff !important;
   font-weight: 600;
 }
+
 .navbar-brand span,
-.navbar-brand small { color: #fff; }
+.navbar-brand small {
+  color: #fff;
+}
 
 .navbar-nav > li {
   margin-inline: 0.75rem;
 }
-.navbar .btn { margin-right: 0.5rem; }
+
+.navbar .btn {
+  margin-right: 0.5rem;
+}
+
+/* ===== Navbar behavior on mobile (<= 991.98px) ===== */
+@media (max-width: 991.98px) {
+  /* جا برای نوار پایین روی موبایل */
+  body {
+    padding-bottom: 64px; /* تا محتوا زیر منوی پایین قایم نشه */
+  }
+
+  /* هدر جمع‌وجورتر شود */
+  .navbar {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .navbar .container {
+    padding-inline: 0.75rem;
+  }
+
+  /* منو افقی بماند و نپیچد */
+  .navbar-nav {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .navbar-nav .nav-item {
+    margin-inline: 0;
+  }
+
+  /* دکمه‌های هدر کوچک‌تر و کنار هم */
+  .navbar .btn {
+    margin-right: 0.35rem;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* ===== Navbar dropdowns on desktop (>= 992px) ===== */
+@media (min-width: 992px) {
+  .navbar-nav .nav-item.dropdown {
+    position: relative;
+  }
+
+  .navbar-nav .dropdown-menu {
+    position: absolute !important;
+    inset-inline-start: 0;   /* سمت راست در حالت RTL */
+    top: 100%;               /* دقیقا زیر دکمه */
+    margin-top: 0.35rem;
+    z-index: 1050;
+  }
+}
 
 /* =========================================================
    Buttons
@@ -92,6 +154,7 @@ body {
   color: #fff;
   transition: background-color .25s ease, border-color .25s ease;
 }
+
 .btn-brand:hover,
 .btn-primary:hover {
   background-color: var(--brand-hover);
@@ -100,11 +163,16 @@ body {
 }
 
 /* Gradient Button (auth-like) */
-.btn-gradient{
+.btn-gradient {
   background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
-  color:#fff; border:0;
+  color:#fff;
+  border:0;
 }
-.btn-gradient:hover{ opacity:.95; color:#fff; }
+
+.btn-gradient:hover {
+  opacity:.95;
+  color:#fff;
+}
 
 /* =========================================================
    Cards & Generic UI
@@ -114,15 +182,18 @@ body {
   box-shadow: 0 2px 6px rgba(0,0,0,.05);
   transition: transform .2s ease, box-shadow .2s ease;
 }
+
 .card:hover {
   transform: translateY(-4px);
   box-shadow: 0 6px 16px rgba(0,0,0,.08);
 }
+
 .placeholder-card {
   border: 1px dashed #e2e8f0;
   background: #f1f5f9;
   border-radius: var(--radius);
 }
+
 .mini-card {
   border: 1px solid #e2e8f0;
   border-radius: .9rem;
@@ -132,7 +203,7 @@ body {
 }
 
 /* Glass card */
-.glass{
+.glass {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   background: var(--glass);
@@ -141,14 +212,19 @@ body {
 }
 
 /* Divider & Chips */
-.divider{
+.divider {
   height:1px;
   background:linear-gradient(90deg,transparent,#e5e7eb,transparent);
   margin:1rem 0 1.25rem;
 }
-.chip{
-  display:inline-flex; align-items:center; gap:.5rem;
-  padding:.35rem .7rem; border-radius:.75rem; font-size:.85rem;
+
+.chip {
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.35rem .7rem;
+  border-radius:.75rem;
+  font-size:.85rem;
   background:linear-gradient(90deg,var(--soft-1),var(--soft-2));
   border:1px solid #e5e7eb;
 }
@@ -160,11 +236,15 @@ footer {
   background: var(--footer-bg);
   color: #e2e8f0;
 }
+
 footer a {
   color: #93c5fd;
   transition: color .2s;
 }
-footer a:hover { color: #fff; }
+
+footer a:hover {
+  color: #fff;
+}
 
 /* =========================================================
    Home Hero / Teaser
@@ -181,45 +261,100 @@ footer a:hover { color: #fff; }
   padding: clamp(1rem, 2vw + 1rem, 2rem);
 }
 
+/* تیزر قدیمی (در صورت استفاده) */
 .teaser {
   position: relative;
   background: var(--glacier);
   border-radius: 1.25rem;
   overflow: hidden;
 }
+
 .teaser .play .btn {
-  width: 72px; height: 72px; border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
   background: rgba(255,255,255,.9);
   border: 0;
   box-shadow: 0 10px 20px rgba(0,0,0,.1);
 }
+
 .teaser .play .btn i {
   font-size: 32px;
   color: var(--brand);
 }
 
 /* Overlay gradient for captions on video */
-.teaser-gradient{
-  position: absolute; inset: 0;
+.teaser-gradient {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.25) 100%);
   pointer-events: none;
+}
+
+/* --- تیزر admin در home.html (پوستر + ویدیو) --- */
+
+/* حالت پایه: دسکتاپ و تبلت */
+.teaser-section {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  margin: 0.75rem auto 1rem;
+}
+
+.teaser-media {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* تبلت و بالاتر: حداکثر ارتفاع ۳۶۰px */
+@media (min-width: 576px) {
+  .teaser-section {
+    max-height: 360px;
+  }
+
+  .teaser-media {
+    max-height: 360px;
+  }
+}
+
+/* موبایل: ارتفاع جمع‌وجور (۱۶۰px) */
+@media (max-width: 575.98px) {
+  .teaser-section {
+    max-height: 160px;
+  }
+
+  .teaser-media {
+    height: 160px;
+    max-height: 160px;
+    object-fit: cover;   /* اگر پوستر طولانی باشد، کمی کراپ می‌شود تا قاب پر شود */
+  }
 }
 
 /* =========================================================
    Hero Slider
    ========================================================= */
-.hero-slider .hero-slide{
+.hero-slider .hero-slide {
   position: relative;
   min-height: clamp(260px, 42vw, 520px);
   height: 380px;                 /* base height */
   background-size: cover;
   background-position: center;
 }
+
 @media (min-width: 992px) {
-  .hero-slider .hero-slide { height: 430px; }
+  .hero-slider .hero-slide {
+    height: 430px;
+  }
 }
-.hero-slider .hero-overlay{
-  position:absolute; inset:0;
+
+.hero-slider .hero-overlay {
+  position:absolute;
+  inset:0;
   background: linear-gradient(
     90deg,
     rgba(12,37,57,.70),   /* deep blue derived from brand */
@@ -228,34 +363,47 @@ footer a:hover { color: #fff; }
 }
 
 /* Bootstrap carousel caption, RTL alignment */
-#heroSlider .carousel-caption{
-  position: absolute; inset: 0 auto auto 0;
-  left: 0; right: auto; bottom: 0;
+#heroSlider .carousel-caption {
+  position: absolute;
+  inset: 0 auto auto 0;
+  left: 0;
+  right: auto;
+  bottom: 0;
   padding: 2rem 2rem 2.25rem;
   max-width: 640px;
   text-align: right;
 }
+
 #heroSlider h2 { color:#fff; }
 #heroSlider p  { color:#eef2ff; }
 
-.carousel .card { transition: transform .25s ease; }
-.carousel .card:hover { transform: translateY(-3px); }
+.carousel .card {
+  transition: transform .25s ease;
+}
+
+.carousel .card:hover {
+  transform: translateY(-3px);
+}
 
 /* =========================================================
    Play / Replay Glass Buttons (single source of truth)
    ========================================================= */
 .btn-play-glass,
-.btn-replay-glass{
+.btn-replay-glass {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   background: rgba(255,255,255,.55);
   border: 1px solid rgba(255,255,255,.7);
-  width: 84px; height: 84px; border-radius: 50%;
-  display: grid; place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
   transition: transform .15s ease, background .2s ease;
 }
+
 .btn-play-glass:hover,
-.btn-replay-glass:hover{
+.btn-replay-glass:hover {
   transform: scale(1.05);
   background: rgba(255,255,255,.75);
 }
@@ -267,17 +415,23 @@ footer a:hover { color: #fff; }
   margin-bottom: .85rem;
   line-height: 1.9;
 }
+
 .content-body h3,
 .content-body h4 {
   margin: 1rem 0 .5rem;
   font-weight: 700;
 }
+
 .content-body ul,
 .content-body ol {
   padding-inline-start: 1.25rem;
   margin: .75rem 0 .9rem;
 }
-.content-body li { margin: .25rem 0; }
+
+.content-body li {
+  margin: .25rem 0;
+}
+
 .content-body a {
   color: var(--brand-light);
   text-decoration: underline;
@@ -288,6 +442,7 @@ footer a:hover { color: #fff; }
    ========================================================= */
 .auth-wrap { min-height: 60vh; }
 .auth-card { background: #fff; }
+
 .auth-header {
   background: linear-gradient(
     135deg,
@@ -296,15 +451,22 @@ footer a:hover { color: #fff; }
   );
   border-bottom: 1px solid rgba(255,255,255,.2);
 }
-.auth-card .form-label { color: var(--text-dark); font-weight: 600; }
+
+.auth-card .form-label {
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
 .auth-card .form-control {
   padding: .65rem .9rem;
   border-radius: .75rem;
 }
+
 .auth-card .form-control:focus {
   border-color: var(--brand-light);
   box-shadow: 0 0 0 .25rem rgba(98,155,182,.25); /* slate-blue glow */
 }
+
 .auth-card .btn.btn-brand {
   padding: .7rem 1rem;
   font-weight: 700;
@@ -312,7 +474,7 @@ footer a:hover { color: #fff; }
 }
 
 /* Appointment block aligned with blue palette */
-.appointment-wrap.auth-wrap{
+.appointment-wrap.auth-wrap {
   background:
     radial-gradient(900px 400px at 110% -10%, rgba(68,127,152,.16), transparent 60%),
     radial-gradient(900px 400px at -10% 110%, rgba(137,189,225,.18), transparent 60%),
@@ -321,7 +483,7 @@ footer a:hover { color: #fff; }
 }
 
 /* Title gradient text */
-.title-gradient{
+.title-gradient {
   background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
   -webkit-background-clip: text;
   background-clip: text;
@@ -330,15 +492,15 @@ footer a:hover { color: #fff; }
 
 /* Inputs focus harmony across the app */
 .form-control:focus,
-.form-select:focus{
+.form-select:focus {
   box-shadow: 0 0 0 .25rem rgba(98,155,182,.25);
   border-color: var(--brand-light);
 }
 
 /* =========================================================
-   Truncation Helpers (fix VSCode warning)
+   Truncation Helpers
    ========================================================= */
-.text-truncate-2{
+.text-truncate-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;                 /* standard property */
@@ -386,9 +548,22 @@ footer a:hover { color: #fff; }
    Responsive tweaks
    ========================================================= */
 @media (max-width: 575.98px) {
-  .auth-header { padding: 1.25rem !important; }
-  .auth-card .btn.btn-brand { padding: .65rem .9rem; }
-  .card .h5 { font-size: 1.05rem; }
+  /* ارتفاع کوچکتر عکس کارت‌ها روی موبایل */
+  :root {
+    --equip-card-image-height: 160px;
+  }
+
+  .auth-header {
+    padding: 1.25rem !important;
+  }
+
+  .auth-card .btn.btn-brand {
+    padding: .65rem .9rem;
+  }
+
+  .card .h5 {
+    font-size: 1.05rem;
+  }
 }
 
 /* =========================================================
@@ -402,6 +577,7 @@ footer a:hover { color: #fff; }
     scroll-behavior: auto !important;
   }
 }
+
 /* =========================================================
    Mobile bottom navigation
    ========================================================= */
@@ -449,9 +625,643 @@ footer a:hover { color: #fff; }
   color: var(--brand);
 }
 
-/* جا برای نوار پایین روی موبایل */
+/* ================== Mobile service quick-access boxes ================== */
+
 @media (max-width: 991.98px) {
-  body {
-    padding-bottom: 64px; /* تا محتوا زیر منو قایم نشه */
+  .mobile-services-section {
+    margin-top: 0.75rem;
+    margin-bottom: 1.25rem;
   }
+
+  .mobile-service-card {
+    border-radius: 1rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+    padding: 0.9rem 0.6rem;
+    text-align: center;
+  }
+
+  .mobile-service-card span {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .mobile-service-card:active,
+  .mobile-service-card:focus,
+  .mobile-service-card:hover {
+    border-color: var(--brand-light);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+  }
+}
+
+/* ================== Mobile offcanvas menu (hamburger) ================== */
+@media (max-width: 991.98px) {
+  .mobile-offcanvas {
+    width: 70vw;            /* اگر خواستی نصف صفحه: 50vw */
+    max-width: 320px;
+    background-color: #ffffff;
+  }
+
+  .mobile-offcanvas .offcanvas-header {
+    border-bottom: 1px solid var(--platinum);
+  }
+
+  .mobile-offcanvas .offcanvas-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .mobile-offcanvas .list-group-item {
+    border: 0;
+    padding-inline: 0;
+    padding-block: 0.6rem;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+  }
+
+  .mobile-offcanvas .list-group-item:hover {
+    background-color: #f3f4f6;
+  }
+}
+/* =========================================================
+   New Sticky Header (2 rows)
+   Row 1 = same as old header (brand color)
+   Row 2 = white, text-only black menu
+   ========================================================= */
+
+.site-header{
+  z-index: 1030;
+}
+
+/* Row 1 background = OLD header color */
+.site-header .header-top{
+  background: var(--brand) !important;  /* == #447F98 */
+  color: #fff;
+}
+
+/* Row 1 links/icons should be white for contrast */
+.site-header .header-top .header-action-link,
+.site-header .header-top .header-icon-link{
+  color: rgba(255,255,255,.95);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.site-header .header-top .header-action-link:hover,
+.site-header .header-top .header-icon-link:hover{
+  color: #fff;
+}
+
+/* Search box on dark header: borderless, rounded, readable */
+.site-header .header-search{ width: 340px; }
+
+.site-header .header-search-group{
+  background: rgba(255,255,255,.18);
+  border-radius: 16px;
+  padding: .25rem .5rem;
+}
+
+.site-header .header-top .header-search-group .input-group-text{
+  background: transparent !important;
+  border: 0 !important;
+  color: rgba(255,255,255,.95);
+}
+
+.site-header .header-top .header-search input{
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #fff;
+}
+
+.site-header .header-top .header-search input::placeholder{
+  color: rgba(255,255,255,.75);
+}
+
+/* Row 2 menu: text-only black, no background */
+.site-header .header-menu-link{
+  color:#000 !important;
+  background: transparent !important;
+  border:0 !important;
+  padding:.375rem .5rem;
+}
+
+.site-header .header-menu-link:hover,
+.site-header .header-menu-link:focus{
+  color:#000 !important;
+  text-decoration: underline;
+}
+
+/* Dropdown arrow spacing in RTL */
+.site-header .header-menu .dropdown-toggle::after{
+  margin-right: .35rem;
+}
+.site-header .header-menu-link{
+  font-weight: 700;   /* ضخیم‌تر */
+}
+/* تیتر اصلی خدمت */
+.service-theme .svc-title{
+  font-size: 1.9rem;
+  line-height: 1.4;
+}
+
+/* تیترهای بخش‌ها مثل نمونه‌کارها / سوالات متداول */
+.service-theme .svc-section-title{
+  font-size: 1.35rem;
+  line-height: 1.6;
+  margin-top: .75rem;
+}
+
+/* تیتر بلوک‌ها */
+.service-theme .svc-block-title{
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+/* متن اصلی صفحه */
+.service-theme .content-body,
+.service-theme .service-content{
+  font-size: 1rem;
+  line-height: 2.1;
+  color: #222;
+}
+/* =========================
+   HOME HERO SLIDER (1100x600)
+   ========================= */
+
+.home-hero{
+  padding: 18px;
+  border-radius: 18px;
+}
+
+.home-hero .hero-frame{
+  max-width: 1100px;
+  margin: 0 auto;      /* وسط‌چین */
+}
+
+.home-hero .hero-media{
+  position: relative;
+  padding-bottom: 56px; /* فضا برای باکس زیر عکس */
+}
+
+/* تصویر: ریسپانسیو، اما با نسبت 1100x600 */
+.home-hero .hero-img{
+  width: min(1100px, 100%);
+  aspect-ratio: 1100 / 600;  /* نسبت ثابت */
+  height: auto;              /* ریسپانسیو */
+  display: block;
+  margin: 0 auto;            /* وسط‌چین */
+  object-fit: cover;
+  border-radius: 22px;
+  border: 1px solid rgba(0,0,0,.08);
+  background: #f8f9fa;
+}
+
+/* باکس پایین عکس (مثل نمونه) */
+.home-hero .hero-bottom-box{
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 40%);
+
+  width: min(960px, 92%);
+  background: #fff;
+  border-radius: 18px;
+  padding: 14px 16px;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
+  border: 1px solid rgba(0,0,0,.06);
+}
+
+.home-hero .hero-bottom-title{
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.home-hero .hero-bottom-text{
+  color: #444;
+  line-height: 2;
+  font-size: 0.95rem;
+}
+
+/* روی موبایل: باکس و فضا کمی جمع‌تر */
+@media (max-width: 576px){
+  .home-hero{ padding: 14px; }
+  .home-hero .hero-media{ padding-bottom: 68px; }
+  .home-hero .hero-bottom-box{
+    width: 94%;
+    padding: 12px 12px;
+    transform: translate(-50%, 45%);
+  }
+  .home-hero .hero-bottom-text{
+    font-size: 0.92rem;
+  }
+}
+
+/* اگر خواستی کنترل‌های carousel خیلی تو چشم نباشن */
+.home-hero .carousel-control-prev,
+.home-hero .carousel-control-next{
+  width: 12%;
+}
+/* --- Fix: باکس پایین در Carousel بریده نشود --- */
+.home-hero #homeHeroCarousel .carousel-inner,
+.home-hero #homeHeroCarousel .carousel-item{
+  overflow: visible !important;
+}
+
+/* فضای کافی برای باکس زیر عکس */
+.home-hero .hero-media{
+  padding-bottom: 10px; /* اگر باکس هنوز گیر داشت اینو بیشتر کن */
+}
+
+/* خود باکس */
+.home-hero .hero-bottom-box{
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 45%);
+
+  width: min(1000px, 92%);
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px 18px;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,.10);
+  border: 1px solid rgba(0,0,0,.06);
+}
+
+/* دو ستون داخل باکس */
+.home-hero .hero-bottom-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.home-hero .hero-doc-name{
+  font-weight: 900;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+
+.home-hero .hero-doc-spec{
+  color: #6c757d;
+  font-size: .95rem;
+}
+
+.home-hero .hero-slogan{
+  font-weight: 700;
+  font-size: .95rem;
+  line-height: 1.8;
+}
+
+/* ریسپانسیو: روی موبایل دو ستون بشه یک ستون */
+@media (max-width: 576px){
+  .home-hero .hero-bottom-grid{
+    grid-template-columns: 1fr;
+  }
+  .home-hero .hero-media{
+    padding-bottom: 120px;
+  }
+}
+/* ===== Blog page styling (similar structure) ===== */
+.blog-section { }
+
+.blog-chip{
+  display:inline-flex;
+  align-items:center;
+  padding:.35rem .75rem;
+  border-radius:999px;
+  background: rgba(98,155,182,.14);
+  border: 1px solid rgba(98,155,182,.25);
+  color: var(--text-dark);
+  text-decoration:none;
+  font-weight:700;
+  font-size:.95rem;
+}
+.blog-chip:hover{ opacity:.92; }
+
+.blog-card-img{
+  height: 180px;
+  object-fit: cover;
+}
+@media (max-width: 575.98px){
+  .blog-card-img{ height: 160px; }
+}
+/* =========================
+   BLOG: readable text
+   ========================= */
+
+/* متن داخل صفحه لیست وبلاگ */
+.blog-page,
+.blog-list,
+.blog-detail {
+  color: #111827; /* خواناتر */
+}
+
+/* هرجایی از بلاگ که از Bootstrap text-secondary/muted استفاده شده */
+.blog-page .text-secondary,
+.blog-page .text-muted,
+.blog-list .text-secondary,
+.blog-list .text-muted,
+.blog-detail .text-secondary,
+.blog-detail .text-muted {
+  color: rgba(17, 24, 39, 0.78) !important; /* خاکستری تیره */
+}
+
+/* متن خلاصه/بدنه مقاله */
+.blog-page p,
+.blog-list p,
+.blog-detail p {
+  color: rgba(17, 24, 39, 0.85);
+  line-height: 2;
+  font-size: 1rem;
+}
+
+/* تیترها */
+.blog-page h1, .blog-page h2, .blog-page h3,
+.blog-list h1, .blog-list h2, .blog-list h3,
+.blog-detail h1, .blog-detail h2, .blog-detail h3 {
+  color: #0f172a;
+  font-weight: 800;
+}
+
+/* لینک‌ها */
+.blog-page a,
+.blog-list a,
+.blog-detail a {
+  color: var(--brand-light);
+}
+.blog-page a:hover,
+.blog-list a:hover,
+.blog-detail a:hover {
+  color: var(--brand-hover);
+}
+/* =========================
+   BLOG: Strong readable colors
+   ========================= */
+
+.blog-page{
+  /* بدنه متن */
+  --bs-body-color: #111827;
+  --bs-body-color-rgb: 17,24,39;
+
+  /* text-secondary / text-muted */
+  --bs-secondary-color: #334155;
+  --bs-secondary-color-rgb: 51,65,85;
+
+  /* بعضی کامپوننت‌ها از این استفاده می‌کنن */
+  --bs-tertiary-color: #475569;
+
+  color: var(--bs-body-color);
+}
+
+/* تیترها پررنگ و مشکی‌تر */
+.blog-page h1,
+.blog-page h2,
+.blog-page h3,
+.blog-page h4{
+  color: #0f172a !important;
+  font-weight: 900;
+  letter-spacing: .2px;
+}
+
+/* متن مقاله واضح‌تر */
+.blog-page p,
+.blog-page li,
+.blog-page div{
+  color: rgba(17,24,39,.92);
+}
+
+/* اگر جایی کلاس‌های Bootstrap باعث کم‌رنگی می‌شن */
+.blog-page .text-secondary,
+.blog-page .text-muted{
+  color: rgba(51,65,85,.95) !important;
+  opacity: 1 !important;
+}
+
+/* لینک‌ها خواناتر */
+.blog-page a{
+  color: var(--brand-light);
+  text-decoration: underline;
+}
+.blog-page a:hover{
+  color: var(--brand-hover);
+}
+/* =========================
+   AUTH: Signup/Login (Glass)
+   ========================= */
+
+.auth-vars{
+  --grad-1:#7c3aed;
+  --grad-2:#2563eb;
+  --soft-1:#f5f3ff;
+  --soft-2:#eff6ff;
+  --ring:#e4e4e7;
+  --glass: rgba(255,255,255,.85);
+}
+
+.auth-vars .glass{
+  backdrop-filter: blur(8px);
+  background: var(--glass);
+  border: 1px solid rgba(228,228,231,.9);
+  box-shadow: 0 10px 25px rgba(17,24,39,.06);
+}
+
+.auth-vars .title-gradient{
+  background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.auth-vars .chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.35rem .7rem;
+  border-radius:.75rem;
+  font-size:.85rem;
+  background:linear-gradient(90deg,var(--soft-1),var(--soft-2));
+  border:1px solid #e5e7eb;
+}
+
+.auth-vars .divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,#e5e7eb,transparent);
+  margin:1rem 0 1.25rem;
+}
+
+.auth-vars .hint{
+  font-size:.8rem;
+  color:#6b7280;
+}
+
+.auth-vars .btn-gradient{
+  background: linear-gradient(90deg, var(--grad-1), var(--grad-2));
+  color:#fff;
+  border:0;
+}
+
+.auth-vars .btn-gradient:hover{
+  opacity:.95;
+  color:#fff;
+}
+
+.auth-vars .form-control:focus,
+.auth-vars .form-select:focus{
+  box-shadow: 0 0 0 .25rem rgba(124,58,237,.15);
+  border-color:#a78bfa;
+}
+
+/* LTR fields */
+.auth-vars #id_national_id,
+.auth-vars #id_email,
+.auth-vars #id_username{
+  direction: ltr;
+  text-align: left;
+}
+/* =========================
+   Home Testimonials (Background + Swiper) - FIXED
+   ========================= */
+
+/* فول‌ویدث اختیاری */
+.home-testimonials-full{
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.home-testimonials-hero{
+  position: relative;
+  width: 100%;
+  height: 450px;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+/* بکگراند */
+.home-testimonials-hero .home-testimonials-bg{
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  pointer-events: none; /* ✅ مهم */
+}
+
+/* اوورلی خوانایی */
+.home-testimonials-hero::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg,
+    rgba(255,255,255,.96) 0%,
+    rgba(255,255,255,.78) 45%,
+    rgba(255,255,255,0) 100%
+  );
+  z-index: 1;
+  pointer-events: none; /* ✅ مهم */
+}
+
+/* محتوای روی بکگراند */
+.home-testimonials-content{
+  position: relative;
+  z-index: 2;
+}
+
+/* پنل اسلایدر */
+.home-testimonials-panel{
+  position: relative;
+  z-index: 3;
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0,0,0,.06);
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,.08);
+  padding: 1rem;
+
+  max-width: 740px;
+  margin-inline-start: auto;
+
+  /* ❌ اینا باعث بریدن کنترل‌ها/اسلاید می‌شن، حذفشون کن */
+  /* max-height: 320px; */
+  /* overflow: hidden; */
+}
+
+/* Swiper */
+.home-testimonials-swiper .swiper-slide{
+  height: auto;
+}
+
+/* کارت */
+.testimonial-card{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* مدیا (چون تو HTML از .testimonial-media استفاده کردی، اینجا کنترلش می‌کنیم) */
+.testimonial-media{
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: .9rem;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+/* ویدیو/عکس/iframe داخل مدیا */
+.testimonial-media-el{
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  object-fit: cover;
+}
+
+/* متن کارت */
+.testimonial-card .card-body{
+  min-height: 120px;
+}
+
+/* موبایل */
+@media (max-width: 991.98px){
+  .home-testimonials-hero{
+    height: 450px;
+  }
+  .home-testimonials-hero::after{
+    background: rgba(255,255,255,.55);
+  }
+  .home-testimonials-panel{
+    max-width: 94%;
+    margin-inline: auto;
+  }
+  .testimonial-media{
+    aspect-ratio: 4 / 3; /* کمی بلندتر روی موبایل */
+  }
+}
+#homeHeroCarousel .carousel-control-prev,
+#homeHeroCarousel .carousel-control-next{
+  display: none !important;
+}
+.home-newest-swiper,
+.home-equip-swiper{
+  padding-top: .5rem !important;
+  padding-bottom: .5rem !important;
+}
+/* Mega menu width should fit active columns */
+.beauty-mega-menu{
+  min-width: unset !important;      /* remove fixed min width */
+  width: fit-content;               /* shrink to content */
+}
+
+/* each column should have a reasonable minimum width */
+.beauty-mega-menu .mega-col{
+  min-width: 190px;
 }
